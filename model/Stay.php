@@ -6,9 +6,9 @@ require_once "framework/Model.php";
 class Stay extends Model {
     public function __construct (
         private ?int $id,
-        private DateTime $admission_date,
-        private DateTime $planned_discharge_date,
-        private ?DateTime $actual_discharge_date,
+        private string $admission_date,
+        private string $planned_discharge_date,
+        private ?string $actual_discharge_date,
         private int $patient_id,
         private int $service_id,
         private ?int $bed_id
@@ -18,15 +18,15 @@ class Stay extends Model {
         return $this->id;
     }
 
-    public function get_admission_date(): DateTime {
+    public function get_admission_date(): string {
         return $this->admission_date;
     }
 
-    public function get_planned_discharge_date(): DateTime {
+    public function get_planned_discharge_date(): string {
         return $this->planned_discharge_date;
     }
 
-    public function get_actual_discharge_date(): ?DateTime {
+    public function get_actual_discharge_date(): ?string {
         return $this->actual_discharge_date;
     }
 
@@ -63,9 +63,9 @@ class Stay extends Model {
     private static function object_builder_from_row(array $row) : Stay {
         return new Stay(
             (int) $row["id"],
-            DateTime::createFromFormat("Y-m-d", $row["admission_date"]), // source: https://www.php.net/manual/en/datetime.createfromformat.php
-            DateTime::createFromFormat("Y-m-d", $row["planned_discharge_date"]),
-            DateTime::createFromFormat("Y-m-d", $row["actual_discharge_date"]) ?? null,
+            $row["admission_date"], // source: https://www.php.net/manual/en/datetime.createfromformat.php
+            $row["planned_discharge_date"],
+            $row["actual_discharge_date"] ?? null,
             (int) $row["patient_id"],
             (int) $row["service_id"],
             (int) $row["bed_id"] ?? null 

@@ -112,6 +112,13 @@ class Employee extends Model implements Authenticatable {
         return $errors;
     }
 
+    public function provides_service(int $service_id): bool {
+        $stmt = self::execute("SELECT 1 FROM employees WHERE id = :employee_id AND service_id = :service_id", 
+            ["employee_id" => $this->id, "service_id" => $service_id]);
+        $row = $stmt->fetch();
+        return $row !== false;
+    }
+
     private static function from_row(array $row): Employee {
         return new Employee(
             (int) $row["id"],

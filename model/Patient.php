@@ -8,8 +8,8 @@ class Patient extends Model {
         private string $national_registry_number,
         private string $last_name,
         private string $first_name,
-        private DateTime $birth_date,
-        private ?DateTime $death_date,
+        private string $birth_date,
+        private ?string $death_date,
         private bool $is_allergic,
         private ?string $picture_path = null
     ) {}
@@ -30,11 +30,11 @@ class Patient extends Model {
         return $this->first_name;
     }
 
-    public function get_birth_date(): DateTime {
+    public function get_birth_date(): string {
         return $this->birth_date;
     }
 
-    public function get_death_date(): ?DateTime {
+    public function get_death_date(): ?string {
         return $this->death_date;
     }
 
@@ -70,8 +70,8 @@ class Patient extends Model {
             $row["national_registry_number"],
             $row["last_name"],
             $row["first_name"],
-            DateTime::createFromFormat("Y-m-d", $row["birth_date"]), // source: https://www.php.net/manual/en/datetime.createfromformat.php
-            DateTime::createFromFormat("Y-m-d", $row["death_date"]) ?? null,
+            $row["birth_date"], // source: https://www.php.net/manual/en/datetime.createfromformat.php
+            $row["death_date"] ?? null,
             (bool) $row["is_allergic"],
             $row["picture_path"] ?? null
         );
