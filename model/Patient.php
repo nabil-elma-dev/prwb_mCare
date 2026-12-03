@@ -38,7 +38,7 @@ class Patient extends Model {
         return $this->death_date;
     }
 
-      public function is_still_alive(): bool {
+    public function is_still_alive(): bool {
         return $this->death_date === null;
     }
 
