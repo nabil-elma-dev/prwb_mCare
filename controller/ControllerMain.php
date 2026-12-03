@@ -20,6 +20,11 @@ class ControllerMain extends Controller {
     }
 
     public function login(): void {
+        
+        if ($this->user_logged()) {
+            $this->redirect('main', 'index');
+        }
+
         $errors = [];
 
         if (Configuration::is_dev() && isset($_POST["debug_email"])) {
@@ -60,6 +65,8 @@ class ControllerMain extends Controller {
             if ($employee !== false) {
                 $user = $employee;
             }
+        } else {
+            $this->redirect('main', 'login');
         }
         return $user;
     }
