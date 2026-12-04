@@ -1,7 +1,7 @@
 <?php
 /**
  * @var string $web_root
- * @var Employee $employee
+ * @var Employee $user
  * @var Patient $patient
  * @var Stay $stay
  */
@@ -20,6 +20,18 @@ $app_now = AppTime::get_current_datetime();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-    <p> If you see this page, it means controller stay has built view "index" correctly</p>
+    <div class="container py-4">
+        <?php 
+            include "card_time.html";
+            include "card_employee.html";
+        ?>
+        <?= $patient->get_first_name(); ?>
+        <br>
+        <?= $patient->get_last_name(); ?>
+        <br>
+        patient's id (<?= $patient->get_id() ?>) should be equal to stay patient's id (<?= $stay->get_patient_id() ?>)
+        <br>
+        employees.service_id (<?= $user->get_service_id()?>) should be equal to stays.service_id (<?= $stay->get_service_id() ?>)
+    </div>
 </body>
 

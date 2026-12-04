@@ -32,7 +32,7 @@ class ControllerStay extends Controller {
         // build view /stay/index
         (new View("stay", "index"))->show([ "patient" => $patient, 
                                     "stay" => $stay, 
-                                    "employee" => $employee ]);
+                                    "user" => $employee ]);
     }
 
     public function realized(): void {}

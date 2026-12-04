@@ -57,6 +57,11 @@ class Employee extends Model implements Authenticatable {
         return $this->role === "ADMIN";
     }
 
+
+    public function get_service_id(): int {
+        return $this->service_id;
+    }
+    
     public function has_service(): bool {
         return $this->service_id !== null;
     }
