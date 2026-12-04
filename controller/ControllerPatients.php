@@ -5,6 +5,9 @@ require_once "framework/Controller.php";
 require_once "framework/Configuration.php";
 require_once "framework/View.php";
 require_once "model/Patient.php";
+require_once "model/Employee.php";
+require_once "model/Stay.php";
+
 
 class ControllerPatients extends Controller {
 
@@ -12,14 +15,26 @@ class ControllerPatients extends Controller {
         $this->redirect("main", "index");
     }
 
-    //
     public function photo(): void {
-        $this->get_user_id_or_redirect();
+        $employee_in_session_id = $this->get_user_id_or_redirect();
+        $employee_in_session = Employee::get_by_id($employee_in_session_id);
+
         $patient_id = isset($_GET["param1"]) && $_GET["param1"] !== "" ? (int) $_GET["param1"] : 0;
         $patient = Patient::get_by_id($patient_id);
         if ($patient === false || !$patient->has_picture()) {
             Tools::abort("Not found", 404);
         }
+
+        // Verifying whether the patient is in a service provided by employee in session
+        // made static because this operation does not involve a specific "stay" object
+        if (!Stay::patient_and_employee_share_a_service(
+                $patient->get_id(), 
+                $employee_in_session->get_service_id()
+            )
+        ) {
+            Tools::abort("Not found", 404);
+        }
+
         $main = (string) $patient->get_picture_path();
         $want_thumb = isset($_GET["param2"]) && $_GET["param2"] === "thumb";
         $path = $main;
