@@ -30,6 +30,10 @@ class Stay extends Model {
         return $this->actual_discharge_date;
     }
 
+    public function get_discharge_date(): string {
+        return $this->actual_discharge_date ?? $this->get_planned_discharge_date;
+    }
+
     public function is_actual_discharge_date_set(): bool {
         return $this->actual_discharge_date !== null;
     }

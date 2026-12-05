@@ -59,17 +59,21 @@ $app_now_hour = explode(" ",$app_now)[1];
                     <span>
                         <h4 class="d-inline"><?= e($patient->get_last_name()) ?></h4>
                         <h4 class="d-inline"><?= e($patient->get_first_name()) ?></h4>
-                        <?php if ($app_now_date >= $stay->get_admission_date() && 
-                            $app_now_date <= ($stay->get_actual_discharge_date() ??  $stay->get_planned_discharge_date())) : 
-                        ?>
+                        <?php if ($app_now_date >= $stay->get_admission_date() && $app_now_date <= ($stay->get_discharge_date())) : ?>
                             <span class="badge rounded-pill bg-success pt-2"> Current </span>
                         <?php elseif ((int) round((strtotime($stay->get_admission_date()) - strtotime($app_now)) / 86400) === 1) : ?>
                             <span class="badge rounded-pill text-bg-info pt-2"> Upcoming </span>
-                    </span>    
+                        <?php elseif ($app_now_date > ($stay->get_actual_discharge_date() ??  $stay->get_planned_discharge_date())) : ?>
+                            <span class="badge rounded-pill text-bg-secondary pt-2"> Discharged on <?= e($stay->get_discharge_date()) ?> </span>
+                        <?php endif; ?>
+                    </span>  
+                      
                 </div> 
                 
                 <!-- Second row : niss + (maybe) allergic badge + buttons (if nurse) -->
-                <div class ></div>
+                <div class >
+
+                </div>
             </div>
 
         </div>
