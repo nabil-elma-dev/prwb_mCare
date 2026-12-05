@@ -33,7 +33,8 @@ $app_now_hour = explode(" ",$app_now)[1];
 
         <div class = "row align-items-top">
         
-            <div class="col-1">
+<!--First column image -->
+            <div class="col-1"> 
                 <?php if ($patient->has_picture()) : ?>
                     <img src = "patients/photo/<?= e((string) $patient->get_id())?>" 
                         alt = "patient's photo" 
@@ -45,25 +46,30 @@ $app_now_hour = explode(" ",$app_now)[1];
                     <i  class = "bi bi-person-square patient-icon"></i>
                 <?php endif; ?>  
             </div>
-            
+ 
+        <!-- Second column : stay details -->           
             <div class="col">
+
+            <!-- First row : patient's name and badge current/upcoming/discharged/on -->
                 <div class="row 
                     <?php if (!$patient->has_picture()) : ?> 
                         mt-4 
                     <?php endif;?>"
                 > <!--work-around to align this first row with the bootstrap icon generated (if patient has no picture)-->
                     <span>
-                        <h4 class="d-inline"><?= $patient->get_last_name() ?></h4>
-                        <h4 class="d-inline"><?= $patient->get_first_name() ?></h4>
+                        <h4 class="d-inline"><?= e($patient->get_last_name()) ?></h4>
+                        <h4 class="d-inline"><?= e($patient->get_first_name()) ?></h4>
                         <?php if ($app_now_date >= $stay->get_admission_date() && 
                             $app_now_date <= ($stay->get_actual_discharge_date() ??  $stay->get_planned_discharge_date())) : 
                         ?>
                             <span class="badge rounded-pill bg-success pt-2"> Current </span>
                         <?php elseif ((int) round((strtotime($stay->get_admission_date()) - strtotime($app_now)) / 86400) === 1) : ?>
                             <span class="badge rounded-pill text-bg-info pt-2"> Upcoming </span>
-                        <?php endif; ?>
                     </span>    
-                </div>           
+                </div> 
+                
+                <!-- Second row : niss + (maybe) allergic badge + buttons (if nurse) -->
+                <div class ></div>
             </div>
 
         </div>
