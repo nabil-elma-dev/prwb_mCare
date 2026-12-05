@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once "framework/Model.php";
 require_once "framework/Authenticatable.php";
 
+
 class Employee extends Model implements Authenticatable {
 
     public function __construct(

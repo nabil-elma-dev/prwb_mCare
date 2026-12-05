@@ -54,7 +54,8 @@ $app_now_hour = explode(" ",$app_now)[1];
                 <div class="row 
                     <?php if (!$patient->has_picture()) : ?> 
                         mt-4 
-                    <?php endif;?>"
+                    <?php endif;?>
+                    row_patient"
                 > <!--work-around to align this first row with the bootstrap icon generated (if patient has no picture)-->
                     <span>
                         <h4 class="d-inline"><?= e($patient->get_last_name()) ?></h4>
@@ -71,8 +72,25 @@ $app_now_hour = explode(" ",$app_now)[1];
                 </div> 
                 
                 <!-- Second row : niss + (maybe) allergic badge + buttons (if nurse) -->
-                <div class="row">
-                    
+                <div class="row row_patient">
+                    <span>
+                        <span class="niss">
+                            NISS <?= e($patient->get_niss()) ?>
+                        </span>
+
+                        <?php if ($patient->is_allergic()) : ?>
+                            <span class="badge rounded-pill text-bg-warning pt-2"> Allergic </span>
+                        <?php endif; ?>
+                        
+                        <?php if ($user->is_nurse()) : ?>
+                            <form class = "d-inline" action="" method="get">
+                                <input type="submit" value="Edit allergy">
+                            </form>
+                            <form class = "d-inline" action="" method="get">
+                                <input type="submit" value="Photo">
+                            </form>
+                        <?php endif ?>    
+                    </span>
                 </div>
             </div>
 
