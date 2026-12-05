@@ -8,6 +8,8 @@
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
 $app_now = AppTime::get_current_datetime();
+$app_now_date = explode(" ",$app_now)[0];
+$app_now_hour = explode(" ",$app_now)[1];
 ?>
 
 <!DOCTYPE html>
@@ -19,28 +21,57 @@ $app_now = AppTime::get_current_datetime();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"> <!-- implementing icons from bootstrap-->
+    <link rel="stylesheet" href="css/stay.css">
 </head>
 <body>
     <div class="container py-4">
+
         <?php 
             include "card_time.html";
             include "card_employee.html";
         ?>
 
-        <?php if ($patient->has_picture()) : ?>
-            <img src = "patients/photo/<?= e((string) $patient->get_id())?>/thumb" 
-                alt = "patient's photo" 
-                class="img-thumbnail"
-                width = <?= Configuration::get("patient_img_width") ?>
-                height = <?= Configuration::get("patient_img_height") ?>
-            >   
+        <div class = "row align-items-top">
+        
+            <div class="col-1">
+                <?php if ($patient->has_picture()) : ?>
+                    <img src = "patients/photo/<?= e((string) $patient->get_id())?>" 
+                        alt = "patient's photo" 
+                        class="img-thumbnail"
+                        width = <?= Configuration::get("patient_img_width") ?>
+                        height = <?= Configuration::get("patient_img_height") ?>
+                    >   
+                <?php else: ?>
+                    <i  class = "bi bi-person-square patient-icon"></i>
+                <?php endif; ?>  
+            </div>
+            
+            <div class="col">
+                <div class="row 
+                    <?php if (!$patient->has_picture()) : ?> 
+                        mt-4 
+                    <?php endif;?>"
+                > <!--work-around to align this first row with the bootstrap icon generated (if patient has no picture)-->
+                    <span>
+                        <h4 class="d-inline"><?= $patient->get_last_name() ?></h4>
+                        <h4 class="d-inline"><?= $patient->get_first_name() ?></h4>
+                        <?php if ($app_now_date >= $stay->get_admission_date() && 
+                            $app_now_date <= ($stay->get_actual_discharge_date() ??  $stay->get_planned_discharge_date())) : 
+                        ?>
+                            <span class="badge rounded-pill bg-success pt-2"> Current </span>
+                        <?php elseif ((int) round((strtotime($stay->get_admission_date()) - strtotime($app_now)) / 86400) === 1) : ?>
+                            <span class="badge rounded-pill text-bg-info pt-2"> Upcoming </span>
+                        <?php endif; ?>
+                    </span>    
+                </div>           
+            </div>
 
-        <?php else: ?>
-            <i class = "bi bi-person-square" 
-                style = "font-size: 100px"
-            ></i>
-        <?php endif; ?>
-                    
+        </div>
+        
+                
     </div>
+    
+            
+        
 </body>
 
