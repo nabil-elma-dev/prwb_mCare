@@ -31,7 +31,7 @@ class Stay extends Model {
     }
 
     public function get_discharge_date(): string {
-        return $this->actual_discharge_date ?? $this->get_planned_discharge_date;
+        return $this->actual_discharge_date ?? $this->planned_discharge_date;
     }
 
     public function is_actual_discharge_date_set(): bool {
@@ -52,6 +52,18 @@ class Stay extends Model {
 
     public function bed_assigned(): bool {
         return $this->bed !== null;
+    }
+
+    public function current_date_in_range(string $current_date): bool {
+        return $current_date >= $this->admission_date && $current_date <= $this->get_discharge_date();
+    }
+
+    public function it_is_tomorrow(string $current_date): bool {
+        return (int) round((strtotime($this->admission_date) - strtotime($current_date)) / 86400) === 1;
+    }
+
+    public function it_is_in_the_past(string $current_date): bool {
+        return $current_date > ($this->get_discharge_date());
     }
 
     // made static because this operation does not involve a specific "stay" object
