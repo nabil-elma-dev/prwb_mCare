@@ -7,6 +7,8 @@ require_once "framework/View.php";
 require_once "model/Employee.php";
 require_once "model/Patient.php";
 require_once "model/Stay.php";
+require_once "model/Bed.php";
+require_once "model/Room.php";
 
 
 class ControllerStay extends Controller {
@@ -28,10 +30,24 @@ class ControllerStay extends Controller {
 
         // get patient object
         $patient = Patient::get_by_id($stay->get_patient_id());
-
+        
+        // get bed object
+        $bed = Bed::get_by_id($stay->get_bed_id());
+    
+        if ($bed !== false) {
+            // get room object
+            $room = Room::get_by_id($bed->get_room_id());
+        } else {
+            $room = false;
+        }
+        
+        
+                
         // build view /stay/index
         (new View("stay", "index"))->show([ "patient" => $patient, 
                                     "stay" => $stay, 
+                                    "bed" => $bed,
+                                    "room" => $room,
                                     "user" => $employee ]);
     }
 

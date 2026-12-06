@@ -34,7 +34,7 @@ class Stay extends Model {
         return $this->actual_discharge_date ?? $this->planned_discharge_date;
     }
 
-    public function is_actual_discharge_date_set(): bool {
+    public function actual_discharge_date_set(): bool {
         return $this->actual_discharge_date !== null;
     }
 
@@ -46,18 +46,19 @@ class Stay extends Model {
         return $this->service_id;
     }
 
-    public function get_bed_id(): int {
+    public function get_bed_id(): ?int {
         return $this->bed_id;
     }
 
     public function bed_assigned(): bool {
-        return $this->bed !== null;
+        return $this->bed_id !== null;
     }
 
     public function current_date_in_range(string $current_date): bool {
         return $current_date >= $this->admission_date && $current_date <= $this->get_discharge_date();
     }
 
+    // source: https://notesontech.com/php-calculate-days-between-dates/
     public function it_is_tomorrow(string $current_date): bool {
         return (int) round((strtotime($this->admission_date) - strtotime($current_date)) / 86400) === 1;
     }

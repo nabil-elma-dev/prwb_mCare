@@ -91,7 +91,31 @@ $app_now_hour = explode(" ",$app_now)[1];
                     </span>
                 </div>
 
+            <!-- Third row : admission and discharge date -->
+                <div class="row row_patient">
+                    <span>
+                        admission <?= $stay->get_admission_date() ?>, planned discharge date <?= $stay->get_planned_discharge_date() ?>.
+                    </span>
+                </div>
 
+            <!-- Fourth row : room + bed + buttons according to employee.role  -->
+                <div class="row row_patient">
+                    <span>
+                        <?php if ($bed !== false) : ?>
+                            bed: room <?= $room->get_number() ?> / position <?= $bed->get_position() ?>
+                        <?php else : ?>
+                            bed: unassigned
+                        <?php endif ?>
+
+                        <?php if ($user->is_nurse() && !$stay->actual_discharge_date_set()): ?>
+                            <a href="" class="btn btn-sm btn-light nurse_button"> Change bed </a>           
+                            <a href="" class="btn btn-sm btn-light nurse_button"> Confirm discharge </a> 
+                        <?php elseif ($user->is_physician() && !$stay->actual_discharge_date_set()) : ?>
+                             <a href="" class="btn btn-sm btn-light nurse_button"> Confirm discharge </a>       
+                        <?php endif ?>
+                    </span>
+                    
+                </div>
             </div>
 
         </div>
