@@ -4,6 +4,8 @@
  * @var Employee $user
  * @var Patient $patient
  * @var Stay $stay
+ * @var Bed $bed
+ * @var Room $room
  */
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
@@ -31,14 +33,14 @@ $app_now_hour = explode(" ",$app_now)[1];
             include "card_employee.html";
         ?>
 
-        <div class = "row align-items-top">
+        <div class = "row justify-content-start">
         
-<!--First column image -->
-            <div class="col-1"> 
+        <!--First column image -->
+            <div class="col-auto image_column"> 
                 <?php if ($patient->has_picture()) : ?>
                     <img src = "patients/photo/<?= e((string) $patient->get_id())?>" 
                         alt = "patient's photo" 
-                        class="img-thumbnail"
+                        class="img-fluid img-thumbnail"
                         width = <?= Configuration::get("patient_img_width") ?>
                         height = <?= Configuration::get("patient_img_height") ?>
                     >   
@@ -48,30 +50,30 @@ $app_now_hour = explode(" ",$app_now)[1];
             </div>
  
         <!-- Second column : stay details -->           
-            <div class="col">
+            <div class="col stay_info_column">
 
             <!-- First row : patient's name and badge current/upcoming/discharged/on -->
                 <div class="row 
                     <?php if (!$patient->has_picture()) : ?> 
                         mt-4 
                     <?php endif;?>
-                    row_patient"
+                    first_row_patient"
                 > <!--work-around to align this first row with the bootstrap icon generated (if patient has no picture)-->
                     <span>
                         <h4 class="d-inline"><?= e($patient->get_last_name()) ?></h4>
                         <h4 class="d-inline"><?= e($patient->get_first_name()) ?></h4>
-                        <?php if ($stay->current_date_in_range($app_now_date)) : ?>
+                        <?php if ($stay->actual_discharge_date_set()) : ?>
+                            <span class="badge rounded-pill text-bg-secondary pt-2"> Discharged on <?= e($stay->get_discharge_date()) ?> </span>
+                        <?php elseif ($stay->current_date_in_range($app_now_date)) : ?>
                             <span class="badge rounded-pill bg-success pt-2"> Current </span>
                         <?php elseif ($stay->it_is_tomorrow($app_now_date)) : ?>
                             <span class="badge rounded-pill text-bg-info pt-2"> Upcoming </span>
-                        <?php elseif ($stay->it_is_in_the_past($app_now_date)) : ?>
-                            <span class="badge rounded-pill text-bg-secondary pt-2"> Discharged on <?= e($stay->get_discharge_date()) ?> </span>
                         <?php endif; ?>
                     </span>  
                       
                 </div> 
                 
-                <!-- Second row : niss + (maybe) allergic badge + buttons (if nurse) -->
+            <!-- Second row : niss + (maybe) allergic badge + buttons (if nurse) -->
                 <div class="row row_patient">
                     <span>
                         <span class="niss">
@@ -82,16 +84,14 @@ $app_now_hour = explode(" ",$app_now)[1];
                             <span class="badge rounded-pill text-bg-warning pt-2"> Allergic </span>
                         <?php endif; ?>
                         
-                        <?php if ($user->is_nurse()) : ?>
-                            <form class = "d-inline" action="" method="get">
-                                <input type="submit" value="Edit allergy">
-                            </form>
-                            <form class = "d-inline" action="" method="get">
-                                <input type="submit" value="Photo">
-                            </form>
+                        <?php if ($user->is_nurse() && !$stay->actual_discharge_date_set()): ?>
+                            <a href="" class="btn btn-sm btn-light nurse_button"> Edit Allergy </a>           
+                            <a href="" class="btn btn-sm btn-light nurse_button"> Photo </a>           
                         <?php endif ?>    
                     </span>
                 </div>
+
+
             </div>
 
         </div>

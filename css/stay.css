@@ -3,6 +3,17 @@
   color: rgba(49, 49, 235, 0.5);
 }
 
+.first_row_patient {
+  margin-bottom: 10px;
+}
+
 .row_patient {
-  margin-bottom: 5px;
+  margin-bottom: 1px;
+}
+
+.nurse_button {
+  border-color: black;
+  color: black;
+  background-color: rgb(205, 249, 249);
+  border-radius: 10px;
 }
