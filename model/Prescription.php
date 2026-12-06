@@ -1,0 +1,88 @@
+<?php
+declare(strict_types=1);
+require_once "framework/Model.php";
+require_once "utils/AppTime.php";
+
+class Prescription extends Model {
+    public function __construct(
+        private ?int $id,
+        private int $stay_id,
+        private int $physician_id,
+        private string $start_date,
+        private ?int $nurse_id = null,
+        private ?bool $is_validated = null
+    ) {
+    }
+
+    public function get_id(): mixed {
+        return $this->id;
+    }
+
+    public function stay_id(): int {
+        return $this->stay_id;
+    }
+
+    public function get_nurse_id(): int {
+        return $this->nurse_id;
+    }
+
+
+    public function nurse_exists(): bool {
+        return $this->nurse_id !== null;
+    }
+
+    public function get_physician_id(): int {
+        return $this->physician_id;
+    }
+
+    public function get_start_date(): string {
+        return $this->start_date;
+    }
+
+    public function get_is_validated(): bool {
+        return $this->is_validated;
+    }
+
+    public function validaiton_submitted(): bool {
+        return $this->is_validated !== null;
+    }
+
+    public static function get_by_id(mixed $id): Prescription|false {
+        $prescription = false;
+        $stmt = self::execute("SELECT * FROM prescriptions WHERE id = :id", ["id" => $id]);
+        $row = $stmt->fetch();
+        if ($row !== false) {
+            $prescription = self::object_builder_from_row($row);
+        }
+        return $prescription;
+    }
+    
+    public static function get_current_prescriptions_by_stay_id(int $stay_id): array {
+        $stmt = self::execute("SELECT DISTINCT p.* FROM prescriptions p 
+                                    JOIN drug_prescriptions d_p ON p.id = d_p.prescription_id  
+                                WHERE p.stay_id = :stay_id
+                                    AND DATE(:current_date) BETWEEN p.start_date AND d_p.end_date",
+            ["stay_id" => $stay_id, "current_date" => AppTime::get_current_datetime()]
+        );
+        $records = $stmt->fetchAll();
+        $prescriptions = [];
+
+        foreach ($records as $row) {
+            $prescription = self::object_builder_from_row($row);
+            $prescriptions[] = $prescription;
+        }
+        
+        return $prescriptions;
+    }
+
+    private static function object_builder_from_row(array $row) : Prescription {
+        return new Prescription(
+            (int) $row["id"],
+            $row["stay_id"],
+            $row["physician_id"],
+            $row["start_date"],
+            $row["nurse_id"] ?? null,
+            $row["is_validated"] ?? null
+        );
+    }  
+}

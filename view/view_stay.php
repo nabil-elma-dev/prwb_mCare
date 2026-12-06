@@ -33,7 +33,7 @@ $app_now_hour = explode(" ",$app_now)[1];
             include "card_employee.html";
         ?>
 
-        <div class = "row justify-content-start">
+        <div class = "row justify-content-start stay_info">
         
         <!--First column image -->
             <div class="col-auto image_column"> 
@@ -50,7 +50,7 @@ $app_now_hour = explode(" ",$app_now)[1];
             </div>
  
         <!-- Second column : stay details -->           
-            <div class="col stay_info_column">
+            <div class="col stay_column">
 
             <!-- First row : patient's name and badge current/upcoming/discharged/on -->
                 <div class="row 
@@ -62,7 +62,7 @@ $app_now_hour = explode(" ",$app_now)[1];
                     <span>
                         <h4 class="d-inline"><?= e($patient->get_last_name()) ?></h4>
                         <h4 class="d-inline"><?= e($patient->get_first_name()) ?></h4>
-                        <?php if ($stay->actual_discharge_date_set()) : ?>
+                        <?php if ($stay->actual_discharge_date_set() || $stay->it_is_in_the_past($app_now_date)) : ?>
                             <span class="badge rounded-pill text-bg-secondary pt-2"> Discharged on <?= e($stay->get_discharge_date()) ?> </span>
                         <?php elseif ($stay->current_date_in_range($app_now_date)) : ?>
                             <span class="badge rounded-pill bg-success pt-2"> Current </span>
@@ -113,11 +113,26 @@ $app_now_hour = explode(" ",$app_now)[1];
                         <?php elseif ($user->is_physician() && !$stay->actual_discharge_date_set()) : ?>
                              <a href="" class="btn btn-sm btn-light nurse_button"> Confirm discharge </a>       
                         <?php endif ?>
-                    </span>
-                    
+                    </span>                   
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mt-3 prescription_info">
+            <h5>Active prescriptions</h5>
+
+            <di class="col-auto">
+                <div class="row prescription_title">
+                    <span class="fw-bold">ID</span>
+                </div>
+                <div class="row prescription_data">
+                    <span> placeholder_id </span>
                 </div>
             </div>
 
+            
         </div>
         
                 

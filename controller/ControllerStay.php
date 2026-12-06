@@ -9,7 +9,7 @@ require_once "model/Patient.php";
 require_once "model/Stay.php";
 require_once "model/Bed.php";
 require_once "model/Room.php";
-
+require_once "model/Prescription.php";
 
 class ControllerStay extends Controller {
     public function index(): void {
@@ -39,9 +39,7 @@ class ControllerStay extends Controller {
             $room = Room::get_by_id($bed->get_room_id());
         } else {
             $room = false;
-        }
-        
-        
+        }        
                 
         // build view /stay/index
         (new View("stay", "index"))->show([ "patient" => $patient, 

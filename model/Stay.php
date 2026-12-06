@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 require_once "framework/Model.php";
+require_once "Prescription.php";
 
 class Stay extends Model {
     public function __construct (
@@ -66,6 +67,11 @@ class Stay extends Model {
     public function it_is_in_the_past(string $current_date): bool {
         return $current_date > ($this->get_discharge_date());
     }
+
+    public function get_current_prescriptions(): array {
+        return Prescription::get_current_prescriptions_by_stay_id($this->id);
+    }
+
 
     // made static because this operation does not involve a specific "stay" object
     public static function patient_and_employee_share_a_service(int $patient_id, int $service_id) : bool {
