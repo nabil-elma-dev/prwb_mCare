@@ -35,7 +35,8 @@ $app_now_hour = explode(" ",$app_now)[1];
         ?>
 
         <div class = "row justify-content-start stay_info">
-        
+
+<!--Section 1 : stay's info-->        
         <!--First column image -->
             <div class="col-auto image_column"> 
                 <?php if ($patient->has_picture()) : ?>
@@ -85,7 +86,10 @@ $app_now_hour = explode(" ",$app_now)[1];
                             <span class="badge rounded-pill text-bg-warning pt-2"> Allergic </span>
                         <?php endif; ?>
                         
-                        <?php if ($user->is_nurse() && !$stay->actual_discharge_date_set()): ?>
+                        <?php if ($user->is_nurse() 
+                            && !$stay->actual_discharge_date_set() 
+                            && !$stay->it_is_in_the_past()): 
+                        ?>
                             <a href="" class="btn btn-sm btn-light nurse_button"> Edit Allergy </a>           
                             <a href="" class="btn btn-sm btn-light nurse_button"> Photo </a>           
                         <?php endif ?>    
@@ -103,16 +107,21 @@ $app_now_hour = explode(" ",$app_now)[1];
                 <div class="row row_patient">
                     <span>
                         <?php if ($bed !== false) : ?>
-                            bed: room <?= $room->get_number() ?> / position <?= $bed->get_position() ?>
-                        <?php else : ?>
-                            bed: unassigned
+                            <span> bed: room <?= $room->get_number() ?> / position <?= $bed->get_position() ?> </span>                       
+                        <?php else : ?> 
+                            <span> bed: unassigned </span>                     
                         <?php endif ?>
+                        
+                        <?php if (!$stay->actual_discharge_date_set() && !$stay->it_is_in_the_past()) : ?>
 
-                        <?php if ($user->is_nurse() && !$stay->actual_discharge_date_set()): ?>
-                            <a href="" class="btn btn-sm btn-light nurse_button"> Change bed </a>           
-                            <a href="" class="btn btn-sm btn-light nurse_button"> Confirm discharge </a> 
-                        <?php elseif ($user->is_physician() && !$stay->actual_discharge_date_set()) : ?>
-                             <a href="" class="btn btn-sm btn-light nurse_button"> Confirm discharge </a>       
+                            <?php if ($user->is_nurse()): ?>
+                                <a href="" class="btn btn-sm btn-light nurse_button"> Change bed </a>           
+                                <a href="" class="btn btn-sm btn-light nurse_button"> Confirm discharge </a> 
+
+                            <?php elseif ($user->is_physician()) : ?>
+                                <a href="" class="btn btn-sm btn-light nurse_button"> Confirm discharge </a>       
+                            <?php endif ?>
+                        
                         <?php endif ?>
                     </span>                   
                 </div>
@@ -121,59 +130,64 @@ $app_now_hour = explode(" ",$app_now)[1];
 
         </div>
 
+<!-- Section 2 : prescription(s) info -->
         <div class="row mt-3 prescription_info">
             <h5>Active prescriptions</h5> 
 
-            <?php  ?>
+            
     
             <?php if ($stay->exist_current_prescriptions()) : ?>
 
-            <div class="col-auto">
-                <div class="row prescription_title">
-                    <span class="fw-bold">ID</span>
-                </div>
-                <?php foreach ($prescriptions as $prescription) : ?>
-                <div class="row prescription_data">
-                    <span> <?= $prescription->get_id() ?> </span>
-                </div>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="col-2">
-                <div class="row prescription_title">
-                    <span class="fw-bold">Start</span>
-                </div>
-                <?php foreach ($prescriptions as $prescription) : ?>
-                <div class="row prescription_data">
-                    <span> <?= $prescription->get_start_date() ?> </span>
-                </div>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="col-3">
-                <div class="row prescription_title">
-                    <span class="fw-bold">Physician</span>
-                </div>
-                <div class="row prescription_data">
-                    <span> <?= $user->get_id() ?> <?= $user->get_first_name() ?> <?= $user->get_last_name() ?> </span>
-                </div>
-            </div>
-
-            <div class="col-auto">
-                <div class="row prescription_title">
-                    <span class="fw-bold">Drugs</span>
-                </div>
-                <div class="row prescription_data">
-                    <?php 
-                        $drug_prescriptions = $prescription->get_drug_prescriptions();
-                        foreach ($prescriptions as $prescription) : 
-                    ?>
-                        <?php foreach ($drug_prescriptions as $drug_prescription) :?>
-                            <span> <?= $drug_prescription->get_end_date(); ?> </span>
-                        <?php endforeach; ?>
+            <!-- Column 1 : prescription_id -->    
+                <div class="col-auto">
+                    <div class="row prescription_title">
+                        <span class="fw-bold">ID</span>
+                    </div>
+                    <?php foreach ($prescriptions as $prescription) : ?>
+                    <div class="row prescription_data">
+                        <span> <?= $prescription->get_id() ?> </span>
+                    </div>
                     <?php endforeach; ?>
                 </div>
-            </div>
+
+            <!-- Column 2 : start_date -->    
+                <div class="col-2">
+                    <div class="row prescription_title">
+                        <span class="fw-bold">Start</span>
+                    </div>
+                    <?php foreach ($prescriptions as $prescription) : ?>
+                    <div class="row prescription_data">
+                        <span> <?= $prescription->get_start_date() ?> </span>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+
+            <!-- Column 3 : Physician informations -->    
+                <div class="col-3">
+                    <div class="row prescription_title">
+                        <span class="fw-bold">Physician</span>
+                    </div>
+                    <div class="row prescription_data">
+                        <span> <?= $user->get_id() ?> <?= $user->get_first_name() ?> <?= $user->get_last_name() ?> </span>
+                    </div>
+                </div>
+
+            <!-- Column 4 : Drug specs -->    
+                <div class="col-auto">
+                    <div class="row prescription_title">
+                        <span class="fw-bold">Drugs</span>
+                    </div>
+                    <div class="row prescription_data">
+                        <?php 
+                            $drug_prescriptions = $prescription->get_drug_prescriptions();
+                            foreach ($prescriptions as $prescription) : 
+                        ?>
+                            <?php foreach ($drug_prescriptions as $drug_prescription) :?>
+                                <span> <?= $drug_prescription->get_end_date(); ?> </span>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
         
             <?php else : ?>
         

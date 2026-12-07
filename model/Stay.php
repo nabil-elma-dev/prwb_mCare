@@ -61,18 +61,34 @@ class Stay extends Model {
     }
 
     public function current_date_in_range(): bool {
-        $current_date = date(AppTime::get_current_datetime());
+        /*
+            The initial version calculated $current_date as follows:
+
+                $app_now = AppTime::get_current_datetime();
+                $current_date = explode(" ", $app_now)[0];
+
+
+            However, I tried to find another way to achieve the same result.
+            I discovered the PHP date() function but initially didn't use strtotime(), which resulted in unexpected behaviour.
+
+            After asking ChatGPT why the new version wasn't working, I learned about strtotime(), which converts a date/time string into a Unix timestamp.
+            After running a few tests, I confirmed that the behaviour of open_stay view is the same as in the initial version using explode().
+
+            If any issues arise in the future, I will revert to the original explode() implementation in this method, 
+            as well as in "it_is_tomorrow" and "it_is_in_the_past".
+        */ 
+        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
         return $current_date >= $this->admission_date && $current_date <= $this->get_discharge_date();
     }
 
     // source: https://notesontech.com/php-calculate-days-between-dates/
     public function it_is_tomorrow(): bool {
-        $current_date = date(AppTime::get_current_datetime());
+        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
         return (int) round((strtotime($this->admission_date) - strtotime($current_date)) / 86400) === 1;
     }
 
     public function it_is_in_the_past(): bool {
-        $current_date = date(AppTime::get_current_datetime());
+        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime())); 
         return $current_date > ($this->get_discharge_date());
     }
 
