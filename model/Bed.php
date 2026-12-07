@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once "framework/Model.php";
+require_once "Room.php";
 
 class Bed extends Model {
 
@@ -23,6 +24,10 @@ class Bed extends Model {
 
     public function get_room_id(): int {
         return $this->room_id;
+    }
+
+    public function get_room() : Room {
+        return Room::get_by_id($this->room_id);
     }
 
     public static function get_by_id(int $id): Bed|false {

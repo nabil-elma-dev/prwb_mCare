@@ -6,13 +6,13 @@
  * @var Stay $stay
  * @var Bed $bed
  * @var Room $room
+ * @var array $prescriptions
  */
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
 $app_now = AppTime::get_current_datetime();
 $app_now_date = explode(" ",$app_now)[0];
 $app_now_hour = explode(" ",$app_now)[1];
-$prescriptions = $stay->get_current_prescriptions();
 ?>
 
 <!DOCTYPE html>

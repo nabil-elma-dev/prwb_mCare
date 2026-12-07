@@ -5,11 +5,8 @@ require_once "framework/Controller.php";
 require_once "framework/Configuration.php";
 require_once "framework/View.php";
 require_once "model/Employee.php";
-require_once "model/Patient.php";
 require_once "model/Stay.php";
-require_once "model/Bed.php";
 require_once "model/Room.php";
-require_once "model/Prescription.php";
 
 class ControllerStay extends Controller {
     public function index(): void {
@@ -29,24 +26,24 @@ class ControllerStay extends Controller {
         }
 
         // get patient object
-        $patient = Patient::get_by_id($stay->get_patient_id());
+        $patient = $stay->get_patient();
         
         // get bed object
-        $bed = Bed::get_by_id($stay->get_bed_id());
+        $bed = $stay->get_bed();
     
-        if ($bed !== false) {
-            // get room object
-            $room = Room::get_by_id($bed->get_room_id());
-        } else {
-            $room = false;
-        }        
-                
+        // get room object
+        $room = $stay->get_room();
+        
+        // get array of prescriptions        
+        $prescriptions = $stay->get_current_prescriptions();
+
         // build view /stay/index
         (new View("stay", "index"))->show([ "patient" => $patient, 
                                     "stay" => $stay, 
                                     "bed" => $bed,
                                     "room" => $room,
-                                    "user" => $employee ]);
+                                    "user" => $employee,
+                                    "prescriptions" => $prescriptions ]);
     }
 
     public function realized(): void {}

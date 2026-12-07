@@ -4,6 +4,9 @@ declare(strict_types=1);
 require_once "framework/Model.php";
 require_once "Prescription.php";
 require_once "utils/AppTime.php";
+require_once "Patient.php";
+require_once "Bed.php";
+require_once "Room.php";
 
 class Stay extends Model {
     
@@ -69,6 +72,7 @@ class Stay extends Model {
     }
 
     public function it_is_in_the_past(): bool {
+        $current_date = date(AppTime::get_current_datetime());
         return $current_date > ($this->get_discharge_date());
     }
 
@@ -78,6 +82,19 @@ class Stay extends Model {
 
     public function exist_current_prescriptions(): bool {
         return count($this->get_current_prescriptions()) > 0; 
+    }
+
+    public function get_patient(): Patient {
+        return Patient::get_by_id($this->patient_id);
+    }
+
+    public function get_bed(): Bed | false {
+        return $this->bed_id !== null ? Bed::get_by_id($this->bed_id) : false;
+    }
+
+    public function get_room(): Room | false {
+        $bed = $this->get_bed();
+        return $bed !== false ? $bed->get_room() : false;
     }
 
     // made static because this operation does not involve a specific "stay" object
