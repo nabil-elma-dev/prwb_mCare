@@ -164,7 +164,14 @@ $app_now_hour = explode(" ",$app_now)[1];
                     <span class="fw-bold">Drugs</span>
                 </div>
                 <div class="row prescription_data">
-                    
+                    <?php 
+                        $drug_prescriptions = $prescription->get_drug_prescriptions();
+                        foreach ($prescriptions as $prescription) : 
+                    ?>
+                        <?php foreach ($drug_prescriptions as $drug_prescription) :?>
+                            <span> <?= $drug_prescription->get_end_date(); ?> </span>
+                        <?php endforeach; ?>
+                    <?php endforeach; ?>
                 </div>
             </div>
         

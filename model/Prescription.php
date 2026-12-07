@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once "framework/Model.php";
 require_once "utils/AppTime.php";
+require_once "Drug_prescription.php";
 
 class Prescription extends Model {
     public function __construct(
@@ -47,6 +48,10 @@ class Prescription extends Model {
         return $this->is_validated !== null;
     }
 
+    public function get_drug_prescriptions(): array {
+        return Drug_prescription::get_drug_prescriptions($this->id);
+    }
+
     public static function get_by_id(mixed $id): Prescription|false {
         $prescription = false;
         $stmt = self::execute("SELECT * FROM prescriptions WHERE id = :id", ["id" => $id]);
@@ -58,7 +63,8 @@ class Prescription extends Model {
     }
     
     public static function get_current_prescriptions_by_stay_id(int $stay_id): array {
-        $stmt = self::execute("SELECT DISTINCT p.* FROM prescriptions p 
+        $stmt = self::execute(" SELECT DISTINCT p.* 
+                                FROM prescriptions p 
                                     JOIN drug_prescriptions d_p ON p.id = d_p.prescription_id  
                                 WHERE p.stay_id = :stay_id
                                     AND DATE(:current_date) BETWEEN p.start_date AND d_p.end_date",
