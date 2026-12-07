@@ -12,6 +12,7 @@ require_once "utils/AppTime.php";
 $app_now = AppTime::get_current_datetime();
 $app_now_date = explode(" ",$app_now)[0];
 $app_now_hour = explode(" ",$app_now)[1];
+$prescriptions = $stay->get_current_prescriptions();
 ?>
 
 <!DOCTYPE html>
@@ -62,11 +63,11 @@ $app_now_hour = explode(" ",$app_now)[1];
                     <span>
                         <h4 class="d-inline"><?= e($patient->get_last_name()) ?></h4>
                         <h4 class="d-inline"><?= e($patient->get_first_name()) ?></h4>
-                        <?php if ($stay->actual_discharge_date_set() || $stay->it_is_in_the_past($app_now_date)) : ?>
+                        <?php if ($stay->actual_discharge_date_set() || $stay->it_is_in_the_past()) : ?>
                             <span class="badge rounded-pill text-bg-secondary pt-2"> Discharged on <?= e($stay->get_discharge_date()) ?> </span>
-                        <?php elseif ($stay->current_date_in_range($app_now_date)) : ?>
+                        <?php elseif ($stay->current_date_in_range()) : ?>
                             <span class="badge rounded-pill bg-success pt-2"> Current </span>
-                        <?php elseif ($stay->it_is_tomorrow($app_now_date)) : ?>
+                        <?php elseif ($stay->it_is_tomorrow()) : ?>
                             <span class="badge rounded-pill text-bg-info pt-2"> Upcoming </span>
                         <?php endif; ?>
                     </span>  
@@ -120,18 +121,58 @@ $app_now_hour = explode(" ",$app_now)[1];
 
         </div>
 
-        <div class="mt-3 prescription_info">
-            <h5>Active prescriptions</h5>
+        <div class="row mt-3 prescription_info">
+            <h5>Active prescriptions</h5> 
 
-            <di class="col-auto">
+            <?php  ?>
+    
+            <?php if ($stay->exist_current_prescriptions()) : ?>
+
+            <div class="col-auto">
                 <div class="row prescription_title">
                     <span class="fw-bold">ID</span>
                 </div>
+                <?php foreach ($prescriptions as $prescription) : ?>
                 <div class="row prescription_data">
-                    <span> placeholder_id </span>
+                    <span> <?= $prescription->get_id() ?> </span>
+                </div>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="col-2">
+                <div class="row prescription_title">
+                    <span class="fw-bold">Start</span>
+                </div>
+                <?php foreach ($prescriptions as $prescription) : ?>
+                <div class="row prescription_data">
+                    <span> <?= $prescription->get_start_date() ?> </span>
+                </div>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="col-3">
+                <div class="row prescription_title">
+                    <span class="fw-bold">Physician</span>
+                </div>
+                <div class="row prescription_data">
+                    <span> <?= $user->get_id() ?> <?= $user->get_first_name() ?> <?= $user->get_last_name() ?> </span>
                 </div>
             </div>
 
+            <div class="col-auto">
+                <div class="row prescription_title">
+                    <span class="fw-bold">Drugs</span>
+                </div>
+                <div class="row prescription_data">
+                    
+                </div>
+            </div>
+        
+            <?php else : ?>
+        
+                <p> No active prescriptions at this App Time </p>
+        
+            <?php endif; ?>
             
         </div>
         

@@ -3,8 +3,10 @@
 declare(strict_types=1);
 require_once "framework/Model.php";
 require_once "Prescription.php";
+require_once "utils/AppTime.php";
 
 class Stay extends Model {
+    
     public function __construct (
         private ?int $id,
         private string $admission_date,
@@ -55,16 +57,18 @@ class Stay extends Model {
         return $this->bed_id !== null;
     }
 
-    public function current_date_in_range(string $current_date): bool {
+    public function current_date_in_range(): bool {
+        $current_date = date(AppTime::get_current_datetime());
         return $current_date >= $this->admission_date && $current_date <= $this->get_discharge_date();
     }
 
     // source: https://notesontech.com/php-calculate-days-between-dates/
-    public function it_is_tomorrow(string $current_date): bool {
+    public function it_is_tomorrow(): bool {
+        $current_date = date(AppTime::get_current_datetime());
         return (int) round((strtotime($this->admission_date) - strtotime($current_date)) / 86400) === 1;
     }
 
-    public function it_is_in_the_past(string $current_date): bool {
+    public function it_is_in_the_past(): bool {
         return $current_date > ($this->get_discharge_date());
     }
 
@@ -72,6 +76,9 @@ class Stay extends Model {
         return Prescription::get_current_prescriptions_by_stay_id($this->id);
     }
 
+    public function exist_current_prescriptions(): bool {
+        return count($this->get_current_prescriptions()) > 0; 
+    }
 
     // made static because this operation does not involve a specific "stay" object
     public static function patient_and_employee_share_a_service(int $patient_id, int $service_id) : bool {
