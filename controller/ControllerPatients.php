@@ -12,25 +12,15 @@ class ControllerPatients extends Controller
 
     public function index(): void
     {
-        $user = $this->load_user();
+        $user = $this->get_user_id_or_redirect();
+        $employee = Employee::get_by_id($user);
 
-        if ($user !== null && !$user->is_active()) {
+        if ($employee !== null && !$employee->is_active()) {
             $this->logout();
         }
         (new View("patients"))->show([
-            "user" => $user,
+            "user" => $employee,
         ]);
-    }
-
-    public function load_user(): ?Employee {
-        $user = null;
-        if ($this->user_logged()){
-            $employee = Employee::get_by_id((int) $this ->get_user_id());
-            if ($employee !== false){
-                $user = $employee;
-            }
-        }
-        return $user;
     }
 }
 
