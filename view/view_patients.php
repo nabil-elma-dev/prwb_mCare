@@ -35,7 +35,32 @@ $app_now = AppTime::get_current_datetime();
         <div>
             <span>Current stays and admissions within the next 24 hours.</span>
         </div>
-
+        
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>NISS</th>
+                    <th>Admission</th>
+                    <th>Planned discharge</th>
+                    <th>Room / bed</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php for($i = 0; $i <12; $i++): ?>
+                    <tr>
+                        <td>xxxxxxxxx</td>
+                        <td>xxxxxxxxx</td>
+                        <td>xxxxxxxxx</td>
+                        <td>xxxxxxxxx</td>
+                        <td>xxxxxxxxx</td>
+                        <td>xxxxxxxxx</td>
+                        <td>xxxxxxxxx</td>
+                    </tr>
+                <?php endfor; ?>
+            </tbody>
+        </table>
     </div>
 </body>
 </html>
