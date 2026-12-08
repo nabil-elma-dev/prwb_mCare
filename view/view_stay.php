@@ -206,10 +206,14 @@ $app_now_hour = explode(" ",$app_now)[1];
                                         <li> 
                                             <?= $drug->get_active_ingredient() ?> 
                                             <?= $drug->get_dose_per_administration() ?>
-                                            - 
+                                            <i class="bi bi-dash-lg"></i>  
                                             <?= $drug->get_times_per_day() ?>x/day <i class="bi bi-arrow-right-short"></i> 
                                             <?= $drug_prescription->get_end_date(); ?> 
-                                            <!--TODO: check count(administered_drugs) to either enable button or show label below -->
+                                            <?php if ($prescription->drug_already_administered_once($drug->get_id())) : ?>
+                                                <p> Already administered <i class="bi bi-dash-lg"></i> cannot delete </p>
+                                            <?php elseif ($user->is_physician()) : ?>
+                                                <a href="" class="btn btn-sm btn-outline-danger ms-3"> Delete </a>           
+                                            <?php endif; ?>
                                         </li>
                                     <?php endforeach; ?>
                                 </ul> 

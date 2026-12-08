@@ -81,6 +81,18 @@ class Prescription extends Model {
         return $prescriptions;
     }
 
+
+    public function drug_already_administered_once($drug_id): bool {
+        $stmt = self::execute(" SELECT 1 
+                                FROM drug_administrations 
+                                WHERE prescription_id = :prescription_id 
+                                    AND drug_id = :drug_id", 
+            ["prescription_id" => $this->id, "drug_id" => $drug_id]
+        );
+        $row = $stmt->fetch();
+        return $row !== false;
+    }
+
     private static function object_builder_from_row(array $row) : Prescription {
         return new Prescription(
             (int) $row["id"],
