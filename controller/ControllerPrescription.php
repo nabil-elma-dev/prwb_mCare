@@ -20,7 +20,12 @@ public function index(): void {
          
         $time = AppTime::get_current_datetime();
 
-         if($employe ==null ){
+
+        $stay = Stay::get_by_id($_GET["param1"] ?? "");
+
+          if ($stay === false || !$employe->is_physician() || !$employe->provides_service($stay->get_service_id())
+            || $stay->actual_discharge_date_set())
+    {
             $this->redirect("patients", "index"); 
          }
 
@@ -28,8 +33,7 @@ public function index(): void {
 
 
          (new View("add_prescription")) -> show ([
-            "employe " => $employe, 
-            "user" =>$user,
+            "user" => $employe, 
             "app_now" =>$time,
 
         ] );
