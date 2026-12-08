@@ -182,9 +182,20 @@ $app_now_hour = explode(" ",$app_now)[1];
                             $drug_prescriptions = $prescription->get_drug_prescriptions();
                             foreach ($prescriptions as $prescription) : 
                         ?>
+                        <ul>
                             <?php foreach ($drug_prescriptions as $drug_prescription) :?>
-                                <span> <?= $drug_prescription->get_end_date(); ?> </span>
+                                <?php $drug = $drug_prescription->get_drug(); ?>
+                                <li> 
+                                    <?= $drug->get_active_ingredient() ?> 
+                                    <?= $drug->get_dose_per_administration() ?>
+                                    - 
+                                    <?= $drug->get_times_per_day() ?>x/day <i class="bi bi-arrow-right-short"></i> 
+                                    <?= $drug_prescription->get_end_date(); ?> 
+                                <!--TODO: check count(administered_drugs) to either enable button or show label below -->
+                                </li>
                             <?php endforeach; ?>
+                        </ul>
+                            
                         <?php endforeach; ?>
                     </div>
                 </div>

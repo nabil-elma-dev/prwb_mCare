@@ -53,6 +53,9 @@ class Drug_Prescription extends Model {
 
         return $drug_prescriptions;
     }
+    
+    // TODO: method checking count records on drug_administrations
+
 
     public static function get_by_id(int $id): Drug_prescription|false {
         $drug_prescription = false;
