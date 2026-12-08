@@ -18,6 +18,12 @@
   border-radius: 10px;
 }
 
-.prescription_data {
+.prescription_info {
   background-color: rgb(236, 233, 233);
+  border-radius: 5px;
+  padding-left: -5px;
+}
+
+.drugs_column {
+  margin-left: -15px;
 }
