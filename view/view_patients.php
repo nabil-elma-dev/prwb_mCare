@@ -1,7 +1,7 @@
 <?php
 /**
  * @var string $web_root
- * @var Employee|null $user
+ * @var Employee $user
  */
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
@@ -21,6 +21,20 @@ $app_now = AppTime::get_current_datetime();
         
     <?php include "card_time.html" ?>
     <?php include "card_main.html" ?>
+    
+        <div class="d-flex align-items-center mb-4 gap-2">
+
+            <h1 class="fs-2">My patients</h1>    
+        
+            <?php if ($user->is_nurse()): ?>
+                <a href= "" class="btn btn-primary">New patient</a>
+                <a href= "" class="btn btn-light border-primary">Schedule stay</a>
+            <?php endif; ?>
+        </div>
+
+        <div>
+            <span>Current stays and admissions within the next 24 hours.</span>
+        </div>
 
     </div>
 </body>
