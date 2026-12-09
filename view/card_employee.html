@@ -12,14 +12,16 @@
                         <?= e($patient->get_last_name()) ?> <?= e($patient->get_first_name()) ?>
 
             ·
-            <?php if ($bed !== false) : ?>
-            <?= e((string) $room->get_number()) ?>/<?= e((string) $bed->get_position()) ?>
-                   </span>
-            <?php elseif ($stay->actual_discharge_date_set()) : ?>
-            out
-            <?php else : ?>
--
-            <?php endif; ?>
+                <?php if ($bed !== false) : ?>
+                <?= e((string) $room->get_number()) ?>/<?= e((string) $bed->get_position()) ?>
+
+                <?php elseif ($stay->actual_discharge_date_set()) : ?>
+                out
+
+                <?php else : ?>  </span>
+    -
+                <?php endif; ?>
+            </span>
     <?php else : ?>
     <a href="main/index" class="btn btn-sm btn-light text-primary" aria-current="page">Home</a>
     <?php endif; ?>
