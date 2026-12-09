@@ -49,6 +49,7 @@ $app_now = AppTime::get_current_datetime();
                     <th>Planned discharge</th>
                     <th>Room / bed</th>
                     <th>Status</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -75,6 +76,12 @@ $app_now = AppTime::get_current_datetime();
                         </td>
                         <td>
                             <!-- <?= e($stay->get_room()->get_number()) ?> / <?= e($stay->get_bed()->get_position()) ?> -->
+                        </td>
+                        <td>
+                            ----
+                        </td>
+                        <td>
+                            <a href = "" class="btn btn-primary">Open</a>
                         </td>
                     </tr>
 
