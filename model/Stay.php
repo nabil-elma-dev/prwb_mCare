@@ -58,7 +58,6 @@ class Stay extends Model{
         return $this->bed_id !== null;
     }
 
-
     // Method taken from Stay model (EL MAHFOUDI Nabil)
     public function get_discharge_date(): string {
         return $this->actual_discharge_date ?? $this->planned_discharge_date;
@@ -80,6 +79,45 @@ class Stay extends Model{
     public function it_is_in_the_past(): bool {
         $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime())); 
         return $current_date > ($this->get_discharge_date());
+    }
+
+    public function get_patient(): Patient {
+        return Patient::get_by_id($this->patient_id);
+    }
+
+    public function get_bed(): Bed | false{
+        return $this->bed_id !== null ? Bed::get_by_id($this->bed_id) : false;
+    }
+
+    public function get_room(): Room | false{
+        $bed = $this->get_bed();
+        return $bed !== false ? $bed->get_room() : false;
+    }
+
+    private static function from_row(array $row): Stay {
+        return new Stay(
+            (int) $row["id"],
+            $row["admission_date"],
+            $row["planned_discharge_date"],
+            $row["actual_discharge_date"] ?? null,
+            (int) $row["patient_id"],
+            (int) $row["service_id"],
+            (int) $row["bed_id"] ?? null
+        );
+    }
+
+    public static function get_current_and_upcoming(int $service_id, string $today, string $until): array {
+        $stay = [];
+
+        $stmt = self::execute("SELECT id, admission_date, planned_discharge_date, actual_discharge_date, patient_id, service_id, bed_id
+        FROM stays WHERE service_id = :service_id AND admission_date <= :until 
+        AND COALESCE(actual_discharge_date, planned_discharge_date) >= :today", 
+        ["service_id" => $service_id, "today" => $today, "until" => $until]);
+
+        foreach ($stmt->fetchAll() as $row){
+            $stay[] = self::from_row($row);
+        }
+        return $stay;
     }
 
 }
