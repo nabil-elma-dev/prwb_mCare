@@ -24,15 +24,18 @@ public function index(): void {
 
         $stay = Stay::get_by_id($_GET["param1"] ?? "");
 
-          if ($stay === false || !$employe->is_physician() || !$employe->provides_service($stay->get_service_id())
-            || $stay->actual_discharge_date_set())
+          if ($stay === false
+              || !$employe->is_physician()
+              || !$employe->provides_service($stay->get_service_id())
+            || $stay->actual_discharge_date_set()
+          || $stay->it_is_in_the_past())
         {
             $this->redirect("patients", "index"); 
          }
 
           //info patient pou entete
           $patient = $stay->get_patient();
-          $status = $stay->current_date_in_range() ? "Current" : "discharged";
+          $status = $stay->current_date_in_range() ? "Current" : "upcomming";
 
 
 
