@@ -21,6 +21,14 @@ class Bed extends Model {
         return $this->position;
     }
 
+    public function get_room_id(): int {
+        return $this->room_id;
+    }
+
+    public function get_room(): Room {
+        return Room::get_by_id($this->room_id);
+    }
+
     public static function get_by_id(int $id): Bed|false {
         $bed = false;
         $stmt = self::execute("SELECT * FROM beds WHERE id = :id", ["id" => $id]);
