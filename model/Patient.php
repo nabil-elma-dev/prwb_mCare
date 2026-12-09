@@ -53,7 +53,7 @@ class Patient extends Model{
         return $this->picture_path !==null && $this->picture_path !== "";
     }
 
-    public function get_by_id(mixed $id): Patient|false {
+    public static function get_by_id(mixed $id): Patient|false {
         $patient = false;
         $stmt = self::execute("SELECT * FROM patient WHERE id = :id", ["id" => $id]);
         $row = $stmt->fetch();
