@@ -5,6 +5,7 @@ require_once "framework/Configuration.php";
 require_once "framework/View.php";
 require_once "model/Employee.php";
 require_once "model/Stay.php";
+require_once "model/Service.php";
 
 class ControllerPrescription extends Controller {
 
@@ -41,7 +42,9 @@ public function index(): void {
             "app_now" =>$time,
              "stay" => $stay,
              "patient" => $patient,
-             "status" => $status
+             "status" => $status,
+             "bed" => $stay->get_bed(),
+             "room" => $stay->get_room()
 
 
 

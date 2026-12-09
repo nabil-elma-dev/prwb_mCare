@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once "framework/Model.php";
 require_once "framework/Authenticatable.php";
+require_once "model/Service.php";
 
 
 class Employee extends Model implements Authenticatable {
@@ -22,6 +23,10 @@ class Employee extends Model implements Authenticatable {
     ) {
     }
 
+    public function get_service_name(): string {
+        $service = Service::get_by_id($this->service_id);
+        return $service !== false ? $service->get_name() : "";
+    }
     public function get_id(): mixed {
         return $this->id;
     }

@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-        <div clacs="container py-4">
+        <div class="container py-4">
 
          <?php 
          include "card_time.html" ;
@@ -28,5 +28,5 @@
             Planned dischard : <?= e($stay->get_planned_discharge_date())?>
             App time: <?= e($app_now)?>
         </p>
-<body>
+</body>
 </html>

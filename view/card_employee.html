@@ -5,17 +5,37 @@
     
     class="fw-bold me-2 text-white text-decoration-none"
     style="letter-spacing:0.02em;font-size:1.1rem;">mCare</a>
-    <a href="main/index" class="btn btn-sm btn-light text-primary" aria-current="page">Home</a>
+
+    <?php if (isset($stay)) : ?>
+        <a href="patients/index" class="btn btn-sm btn-light text-primary" aria-current="page">My patient</a>
+            <span class="d-inline-block text-truncate align-bottom" style="max-width: 6.5rem;">
+                        <?= e($patient->get_last_name()) ?> <?= e($patient->get_first_name()) ?>
+            </span>
+            ·
+            <?php if ($bed !== false) : ?>
+            <?= e((string) $room->get_number()) ?>/<?= e((string) $bed->get_position()) ?>
+            <?php elseif ($stay->actual_discharge_date_set()) : ?>
+            out
+            <?php else : ?>
+            <a href="main/index" class="btn btn-sm btn-light text-primary" aria-current="page">Home</a>
+            <?php endif; ?>
+        </a>
+    <?php endif; ?>
+
+
     <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
         <?php if ($user->has_picture()): ?>
         <img src="employees/photo/<?= e((string) $user->get_id()) ?>/thumb"
         alt="" width="32" height="40"
         class="rounded border border-light">
-                    
+
         <?php endif; ?>
         <span class="small">
             <?= e($user->get_first_name()) ?> <?= e($user->get_last_name()) ?>            
             · <?= e($user->get_role()) ?>
+            <?php if ($user->has_service()) : ?>
+                · <?= e($user->get_service_name()) ?>
+            <?php endif; ?>
         </span>
         <a href="main/logout" class="btn btn-sm btn-outline-light">Log Out</a>           
     </div>            
