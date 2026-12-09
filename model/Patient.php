@@ -55,7 +55,7 @@ class Patient extends Model{
 
     public static function get_by_id(mixed $id): Patient|false {
         $patient = false;
-        $stmt = self::execute("SELECT * FROM patient WHERE id = :id", ["id" => $id]);
+        $stmt = self::execute("SELECT * FROM patients WHERE id = :id", ["id" => $id]);
         $row = $stmt->fetch();
         if ($row !== false){
             $patient = self::from_row($row);
