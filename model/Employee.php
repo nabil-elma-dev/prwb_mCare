@@ -61,6 +61,10 @@ class Employee extends Model implements Authenticatable {
         return $this->service_id !== null;
     }
 
+    public function get_service_id(): ?int {
+        return $this->service_id;
+    }
+
     public function get_picture_path(): ?string {
         return $this->picture_path;
     }
