@@ -56,7 +56,7 @@ $app_now = AppTime::get_current_datetime();
                         <td>xxxxxxxxx</td>
                         <td>xxxxxxxxx</td>
                         <td>xxxxxxxxx</td>
-                        <td>xxxxxxxxx</td>
+                        <td><a href= "" class="btn btn-primary">Open</a></td>
                     </tr>
                 <?php endfor; ?>
             </tbody>
