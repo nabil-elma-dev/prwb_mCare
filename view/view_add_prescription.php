@@ -32,6 +32,35 @@
                 App time: <?= e($app_now)?>
             </p>
 
+            <form method="post"
+                  class="prescription_form">
+
+                <div class="row dates_row">
+
+                    <div class="col-md-6">
+
+                        <label >Start date</label>
+                        <input value="<?= e($start_date) ?>">
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label >End date (all lines)</label>
+                        <input value="<?= e($end_date) ?>">
+
+                        <div >
+                            Must be on or before the planned discharge date (<?= e($stay->get_planned_discharge_date()) ?>).
+                        </div>
+
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create prescription</button>
+                <a  class="btn btn-outline-secondary">Cancel</a>
+            </form>
+
+
         </div>
 </body>
 </html>

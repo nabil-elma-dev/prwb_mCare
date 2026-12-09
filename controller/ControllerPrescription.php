@@ -18,10 +18,6 @@ public function index(): void {
          $user = $this->get_user_id_or_redirect();
          $employe = Employee::get_by_id($user);
 
-         
-        $time = AppTime::get_current_datetime();
-
-
         $stay = Stay::get_by_id($_GET["param1"] ?? "");
 
           if ($stay === false
@@ -37,17 +33,24 @@ public function index(): void {
           $patient = $stay->get_patient();
           $status = $stay->current_date_in_range() ? "Current" : "upcomming";
 
+          //time
+        $app_now = AppTime::get_current_datetime();
+          $today = date("Y-m-d"). strtotime($app_now);
+          $start_date = max($today, $stay->get_admission_date());
+          $end_date = $stay->get_planned_discharge_date();
 
 
 
          (new View("add_prescription")) -> show ([
             "user" => $employe, 
-            "app_now" =>$time,
+            "app_now" =>$app_now,
              "stay" => $stay,
              "patient" => $patient,
              "status" => $status,
              "bed" => $stay->get_bed(),
-             "room" => $stay->get_room()
+             "room" => $stay->get_room(),
+             "start_date" => $start_date,
+             "end_date" => $end_date,
 
 
 
