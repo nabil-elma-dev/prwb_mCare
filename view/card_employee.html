@@ -7,20 +7,23 @@
     style="letter-spacing:0.02em;font-size:1.1rem;">mCare</a>
 
     <?php if (isset($stay)) : ?>
-        <a href="patients/index" class="btn btn-sm btn-light text-primary" aria-current="page">My patient</a>
-            <span class="d-inline-block text-truncate align-bottom" style="max-width: 6.5rem;">
+        <a href="patients/index" class="btn btn-sm btn-outline-light" aria-current="page">My patient</a>
+            <span class="btn btn-sm btn-light text-primary" style="max-width: 12rem;">
                         <?= e($patient->get_last_name()) ?> <?= e($patient->get_first_name()) ?>
-            </span>
+
             ·
             <?php if ($bed !== false) : ?>
             <?= e((string) $room->get_number()) ?>/<?= e((string) $bed->get_position()) ?>
+                   </span>
             <?php elseif ($stay->actual_discharge_date_set()) : ?>
             out
             <?php else : ?>
-            <a href="main/index" class="btn btn-sm btn-light text-primary" aria-current="page">Home</a>
+-
             <?php endif; ?>
-        </a>
+    <?php else : ?>
+    <a href="main/index" class="btn btn-sm btn-light text-primary" aria-current="page">Home</a>
     <?php endif; ?>
+
 
 
     <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">

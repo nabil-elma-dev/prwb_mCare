@@ -32,7 +32,7 @@ public function index(): void {
 
           //info patient pou entete
           $patient = $stay->get_patient();
-          $status = $stay->current_date_in_range() ? "Current" : "Upcoming";
+          $status = $stay->current_date_in_range() ? "Current" : "discharged";
 
 
 
