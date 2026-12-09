@@ -25,9 +25,13 @@ public function index(): void {
 
           if ($stay === false || !$employe->is_physician() || !$employe->provides_service($stay->get_service_id())
             || $stay->actual_discharge_date_set())
-    {
+        {
             $this->redirect("patients", "index"); 
          }
+
+          //info patient pou entete
+          $patient = $stay->get_patient();
+          $status = $stay->current_date_in_range() ? "Current" : "Upcoming";
 
 
 
@@ -35,6 +39,11 @@ public function index(): void {
          (new View("add_prescription")) -> show ([
             "user" => $employe, 
             "app_now" =>$time,
+             "stay" => $stay,
+             "patient" => $patient,
+             "status" => $status
+
+
 
         ] );
     }

@@ -8,12 +8,25 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-        <div class="container py-4">
+        <div clacs="container py-4">
 
          <?php 
          include "card_time.html" ;
          include "card_employee.html"; 
          ?>
         </div>
+
+        <h4> Add prescription</h4>
+        <p >
+            <?= e($patient->get_last_name())?> <?= e($patient->get_first_name())?>
+            - NISS <?= e($patient->get_niss())?>
+            - admision <?= e($stay->get_admission_date())?>
+            <span  class="badge <?= $status ==="Current" ? "text-bg-success" : "text-bg-info"?>"><?= $status ?></span>
+        </p>
+
+        <p>
+            Planned dischard : <?= e($stay->get_planned_discharge_date())?>
+            App time: <?= e($app_now)?>
+        </p>
 <body>
 </html>
