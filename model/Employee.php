@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once "framework/Model.php";
 require_once "framework/Authenticatable.php";
+require_once "model/Service.php";
 
 class Employee extends Model implements Authenticatable {
 
@@ -63,6 +64,10 @@ class Employee extends Model implements Authenticatable {
 
     public function get_service_id(): ?int {
         return $this->service_id;
+    }
+
+    public function get_service(): Service | false {
+        return $this->has_service() ? Service::get_by_id($this->service_id) : false;
     }
 
     public function get_picture_path(): ?string {

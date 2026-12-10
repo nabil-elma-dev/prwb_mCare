@@ -14,7 +14,7 @@
                     <?php endif; ?>
                     <span class="small">
                         <?= e($user->get_first_name()) ?> <?= e($user->get_last_name()) ?>
-                        · <?= e($user->get_role()) ?>
+                        · <?= e($user->get_role()) ?> · <?= e($user->get_service()->get_name()) ?>
                     </span>
                     <a href="main/logout" class="btn btn-sm btn-outline-light">Log Out</a>
                 </div>
