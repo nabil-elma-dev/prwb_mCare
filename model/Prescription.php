@@ -90,5 +90,29 @@ class Prescription extends Model {
             $row["nurse_id"] ?? null,
             $row["is_validated"] ?? null
         );
-    }  
+    }
+
+    private static function is_valide_date_format(string $date): bool {
+        $formt_de_date_attendu = DateTime::createFromFormat("Y-m-d", $date);
+        return $formt_de_date_attendu !== false && $formt_de_date_attendu->format("Y-m-d") === $date;
+    }
+
+    public function validate(Stay $stay, string $end_date): array {
+        $errors = [];
+
+        if($this->start_date === "") {
+            $errors["start_date"][] = "Start date is required";
+
+        }elseif (!self::is_valide_date_format($this->start_date)) {
+            $errors["start_date"][] = "End date is not valid";
+        }
+
+        if( $end_date === ""){
+            $errors["end_date"][] = "End date is required";
+
+        }elseif (!self::is_valide_date_format($end_date)) {
+           $errors["end_date"][] = "End date is not valid";
+        }
+        return $errors;
+    }
 }

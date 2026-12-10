@@ -40,6 +40,23 @@ public function index(): void {
           $end_date = $stay->get_planned_discharge_date();
 
 
+          //forumlaire
+
+        $formulaire_submit = isset($_POST["star_sate"]);
+        $errors = [];
+
+        if ($formulaire_submit){
+            $start_date = $_POST["start_date"];
+            $end_date = $_POST["end_date"];
+
+            $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $end_date);
+            $errors  = $prescription ->validate($stay, $end_date);
+        }else {
+            // submit pas bon ---> on reecrit les valeur par defaut du input
+            $today = date("Y-m-d", strtotime($app_now));
+            $start_date = max($today, $stay->get_admission_date());
+            $end_date = $stay->get_planned_discharge_date();
+        }
 
          (new View("add_prescription")) -> show ([
             "user" => $employe, 
@@ -51,6 +68,7 @@ public function index(): void {
              "room" => $stay->get_room(),
              "start_date" => $start_date,
              "end_date" => $end_date,
+             "errors" => $errors
 
 
 
