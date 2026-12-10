@@ -53,6 +53,16 @@ class Drug extends Model {
         return $drug;
     }
 
+    public static function get_all(): array {
+        $drugs = [];
+        $query = self:: execute("SELECT * FROM drugs ORDER BY active_ingredient ");
+        $rows = $query->fetchAll();
+        foreach ($rows as $row) {
+            $drugs[] = self::from_row($row);
+        }
+        return $drugs;
+    }
+
     private static function from_row(array $row): Drug {
         return new Drug(
             (int) $row["id"],

@@ -64,6 +64,23 @@
                     </div>
                 </div>
 
+                <div class="drugs_list">
+                    <p>Drugs (select one or more)</p>
+                    <?php foreach ($drugs_all as $drug) : ?>
+
+                        <div>
+                            <input type="checkbox"
+                                   id="" name="drugs"
+                                   value="<?= $drug->get_id() ?>">
+                            <label>
+                                <?= e($drug->get_active_ingredient()) ?>
+                                <span class="badge text-bg-secondary">
+                                    <?= $drug->get_times_per_day() ?>×/day</span>
+                            </label>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
                 <button type="submit" class="btn btn-primary">Create prescription</button>
                 <a  class="btn btn-outline-secondary">Cancel</a>
             </form>

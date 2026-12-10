@@ -41,10 +41,23 @@ public function index(): void {
 
         $formulaire_submit = isset($_POST["start_date"]);
         $errors = [];
+        $drugs_all = Drug::get_all();
+        $selected_drugs_ids = [];
+
 
         if ($formulaire_submit){
             $start_date = $_POST["start_date"] ?? "";
             $end_date = $_POST["end_date"] ?? "";
+
+            //on recup la tab des drugs input
+            $drugs_user_select = $_POST["drugs"] ?? [];
+
+            foreach ($drugs_user_select as $raw_id) {
+                $id = (int) $raw_id;
+                if (!in_array($id, $selected_drugs_ids, true))
+                    $selected_drugs_ids = $id;
+            }
+
 
             $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $start_date);
             $errors  = $prescription ->validate($stay, $end_date);
@@ -65,7 +78,9 @@ public function index(): void {
              "room" => $stay->get_room(),
              "start_date" => $start_date,
              "end_date" => $end_date,
-             "errors" => $errors
+             "errors" => $errors,
+             "drugs_all" => $drugs_all,
+             "selected_drugs_ids" => $selected_drugs_ids,
 
 
 
