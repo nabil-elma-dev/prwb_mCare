@@ -100,11 +100,12 @@ class Prescription extends Model {
     public function validate(Stay $stay, string $end_date): array {
         $errors = [];
 
+        // verif format et si vide
         if($this->start_date === "") {
             $errors["start_date"][] = "Start date is required";
 
         }elseif (!self::is_valide_date_format($this->start_date)) {
-            $errors["start_date"][] = "End date is not valid";
+            $errors["start_date"][] = "start date is not valid";
         }
 
         if( $end_date === ""){
@@ -112,6 +113,22 @@ class Prescription extends Model {
 
         }elseif (!self::is_valide_date_format($end_date)) {
            $errors["end_date"][] = "End date is not valid";
+        }
+
+        //compare les dates
+        if (empty($errors)) {
+
+            // posibilité de add prescription qui comment avant
+            //la date d'ajd
+            if ($this->start_date < $stay->get_admission_date()) {
+                $errors["start_date"][] = "start date is not valid";
+            }
+            if ($end_date > $stay->get_planned_discharge_date()
+                || $end_date < $this->start_date) {
+
+                $errors["end_date"][] =  "end date is not valid";
+            }
+
         }
         return $errors;
     }
