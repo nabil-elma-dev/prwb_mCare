@@ -35,21 +35,18 @@ public function index(): void {
 
           //time
         $app_now = AppTime::get_current_datetime();
-          $today = date("Y-m-d"). strtotime($app_now);
-          $start_date = max($today, $stay->get_admission_date());
-          $end_date = $stay->get_planned_discharge_date();
 
 
           //forumlaire
 
-        $formulaire_submit = isset($_POST["star_sate"]);
+        $formulaire_submit = isset($_POST["start_date"]);
         $errors = [];
 
         if ($formulaire_submit){
-            $start_date = $_POST["start_date"];
-            $end_date = $_POST["end_date"];
+            $start_date = $_POST["start_date"] ?? "";
+            $end_date = $_POST["end_date"] ?? "";
 
-            $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $end_date);
+            $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $start_date);
             $errors  = $prescription ->validate($stay, $end_date);
         }else {
             // submit pas bon ---> on reecrit les valeur par defaut du input

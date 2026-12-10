@@ -33,22 +33,30 @@
             </p>
 
             <form method="post"
-                  class="prescription_form">
+                  class="prescription_form"
+                  action="prescription/add/<?= e((string) $stay->get_id())?>">
 
                 <div class="row dates_row">
 
                     <div class="col-md-6">
 
                         <label >Start date</label>
-                        <input value="<?= e($start_date) ?>">
+                        <input type="date" name ="start_date" value="<?= e($start_date) ?>">
 
+                        <?php foreach ($errors["start_date"] ?? [] as $error) : ?>
+                            <div><?= e($error) ?></div>
+                        <?php endforeach; ?>
                     </div>
 
                     <div class="col-md-6">
 
                         <label >End date (all lines)</label>
-                        <input value="<?= e($end_date) ?>">
+                        <input  type="date" name ="end_date" value="<?= e($end_date) ?>">
 
+
+                        <?php foreach ($errors["end_date"] ?? [] as $error) : ?>
+                            <div><?= e($error) ?></div>
+                        <?php endforeach; ?>
                         <div >
                             Must be on or before the planned discharge date (<?= e($stay->get_planned_discharge_date()) ?>).
                         </div>
