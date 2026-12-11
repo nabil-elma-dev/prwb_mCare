@@ -57,11 +57,13 @@ $app_now = AppTime::get_current_datetime();
                     <tr>
                         <td>
                             <?php if ($stay->get_patient()->has_picture()): ?>
-                                <img src="patients/photo/<?= e((string) $stay->get_patient_id()) ?>/thumb"
+                                <img src="patients/photo/<?= e((string) $stay->get_patient_id()) ?>"
                                     alt="photo"
-                                    width="32"
-                                    height="40">
+                                    class="img-fluid img-thumbnail"
+                                    width = <?=  Configuration::get("picture_width") ?>
+                                    height = <?=  Configuration::get("picture_height") ?>
                             <?php endif; ?>
+                                >
                             <?= e($stay->get_patient()->get_last_name()) ?>
                             <?= e($stay->get_patient()->get_first_name()) ?>
                         </td>
@@ -84,8 +86,6 @@ $app_now = AppTime::get_current_datetime();
                             <a href = "" class="btn btn-primary">Open</a>
                         </td>
                     </tr>
-
-                        
                 <?php endforeach; ?>
             </tbody>
         </table>
