@@ -62,7 +62,7 @@ class Prescription extends Model {
         return $prescription;
     }
     
-    public static function get_current_prescriptions_by_stay_id(int $stay_id): array {
+    public static function get_prescriptions_by_stay_id(int $stay_id): array {
         $stmt = self::execute(" SELECT DISTINCT p.* 
                                 FROM prescriptions p 
                                     JOIN drug_prescriptions d_p ON p.id = d_p.prescription_id  
@@ -80,7 +80,6 @@ class Prescription extends Model {
         
         return $prescriptions;
     }
-
 
     public function drug_already_administered_once($drug_id): bool {
         $stmt = self::execute(" SELECT 1 

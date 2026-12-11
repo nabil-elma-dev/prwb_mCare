@@ -39,14 +39,14 @@ $app_now_hour = explode(" ",$app_now)[1];
         <section class="stay">
 
             <div class = "row justify-content-start stay_info">
-                <!--First column image -->
+                <!--First column: image -->
                 <div class="col-auto image_column"> 
                     <?php if ($patient->has_picture()) : ?>
                         <img src = "patients/photo/<?= e((string) $patient->get_id())?>" 
                             alt = "patient's photo" 
                             class="img-fluid img-thumbnail"
-                            width = <?= Configuration::get("patient_img_width") ?>
-                            height = <?= Configuration::get("patient_img_height") ?>
+                            width = <?= Configuration::get("patient_stay_img_width") ?>
+                            height = <?= Configuration::get("patient_stay_img_height") ?>
                         >   
                     <?php else: ?>
                         <i  class = "bi bi-person-square patient-icon"></i>
@@ -106,7 +106,7 @@ $app_now_hour = explode(" ",$app_now)[1];
                     <!-- Fourth row : room + bed + buttons according to employee.role  -->
                     <div class="row row_patient">
                         <span>
-                            <?php if ($bed !== false) : ?>
+                            <?php if ($bed !== false && $room !== false) : ?>
                                 <span> bed: room <?= $room->get_number() ?> / position <?= $bed->get_position() ?> </span>                       
                             <?php else : ?> 
                                 <span> bed: unassigned </span>                     
@@ -128,9 +128,9 @@ $app_now_hour = explode(" ",$app_now)[1];
 
 
         <!-- Section 2 : prescription(s) info -->
-        <section>
+        <section class="prescription">
             <h5 class="mt-3">Active prescriptions</h5> 
-            <?php if ($stay->exist_current_prescriptions()) : ?>   
+            <?php if ($stay->exist_prescriptions()) : ?>   
                 
                 <!-- Row 1 - titles -->
                 <div class="row mt-1 prescription_head">
@@ -210,7 +210,11 @@ $app_now_hour = explode(" ",$app_now)[1];
                                             <?= $drug->get_times_per_day() ?>x/day <i class="bi bi-arrow-right-short"></i> 
                                             <?= $drug_prescription->get_end_date(); ?> 
                                             <?php if ($prescription->drug_already_administered_once($drug->get_id())) : ?>
-                                                <p> Already administered <i class="bi bi-dash-lg"></i> cannot delete </p>
+                                                <p>
+                                                    <small>
+                                                        Already administered <i class="bi bi-dash-lg"></i> cannot delete
+                                                    </small>
+                                                </p>
                                             <?php elseif ($user->is_physician()) : ?>
                                                 <a href="" class="btn btn-sm btn-outline-danger ms-3"> Delete </a>           
                                             <?php endif; ?>
@@ -223,9 +227,19 @@ $app_now_hour = explode(" ",$app_now)[1];
                 </div>
 
             <?php else : ?>
-                <p> No active prescriptions at this App Time </p>
+                <p> No active prescriptions at this App Time. </p>
             <?php endif; ?>        
         </section>           
+
+        <section class="drug_administration">
+            <h5 class="mt-3"> Next administrations </h5> 
+            <?php if ($stay->exist_prescriptions()) : ?>   
+            
+            <?php else : ?>
+                <p> No upcoming administration. </p>
+            <?php endif; ?>
+                
+        </section>
     </div>    
 </body>
 </html>

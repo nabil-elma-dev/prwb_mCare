@@ -17,10 +17,11 @@ class ControllerStay extends Controller {
         // get stay object
         $stay_id = $_GET["param1"] ?? "";
         $stay = Stay::get_by_id($stay_id);
+        $service = $stay->get_service();
         
         // Redirect if the stay does not exist or if the employee does not provide the service associated with it        
         if ($stay === false 
-            || !$employee->provides_service($stay->get_service_id())) 
+            || !$employee->provides_service($service->get_id())) 
         {
             $this->redirect("patient", "index"); // n.b.: my_patient view has not been implemented yet  
         }
@@ -35,10 +36,10 @@ class ControllerStay extends Controller {
         $room = $stay->get_room();
         
         // get array of prescriptions        
-        $prescriptions = $stay->get_current_prescriptions();
+        $prescriptions = $stay->get_prescriptions();
 
-        // build view /stay/index
-        (new View("stay", "index"))->show([ "patient" => $patient, 
+        // build view
+        (new View("stay"))->show([ "patient" => $patient, 
                                     "stay" => $stay, 
                                     "bed" => $bed,
                                     "room" => $room,

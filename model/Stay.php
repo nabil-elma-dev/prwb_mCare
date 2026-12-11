@@ -7,6 +7,9 @@ require_once "utils/AppTime.php";
 require_once "Patient.php";
 require_once "Bed.php";
 require_once "Room.php";
+require_once "Service.php";
+require_once "Patient.php";
+require_once "Prescription.php";
 
 class Stay extends Model {
     
@@ -15,9 +18,9 @@ class Stay extends Model {
         private string $admission_date,
         private string $planned_discharge_date,
         private ?string $actual_discharge_date,
-        private int $patient_id,
-        private int $service_id,
-        private ?int $bed_id
+        private Patient $patient,
+        private Service $service,
+        private ?Bed $bed
     ) {}
 
     public function get_id(): mixed {
@@ -44,20 +47,20 @@ class Stay extends Model {
         return $this->actual_discharge_date !== null;
     }
 
-    public function get_patient_id(): int {
-        return $this->patient_id;
+    public function get_patient(): Patient {
+        return $this->patient;
     }
 
-    public function get_service_id(): int {
-        return $this->service_id;
+    public function get_service(): Service {
+        return $this->service;
     }
 
-    public function get_bed_id(): ?int {
-        return $this->bed_id;
+    public function get_bed(): ?Bed {
+        return $this->bed;
     }
 
     public function bed_assigned(): bool {
-        return $this->bed_id !== null;
+        return $this->bed !== null;
     }
 
     public function current_date_in_range(): bool {
@@ -92,25 +95,18 @@ class Stay extends Model {
         return $current_date > ($this->get_discharge_date());
     }
 
-    public function get_current_prescriptions(): array {
-        return Prescription::get_current_prescriptions_by_stay_id($this->id);
+    public function get_prescriptions(): array {
+        return Prescription::get_prescriptions_by_stay_id($this->id);
     }
 
-    public function exist_current_prescriptions(): bool {
-        return count($this->get_current_prescriptions()) > 0; 
-    }
-
-    public function get_patient(): Patient {
-        return Patient::get_by_id($this->patient_id);
-    }
-
-    public function get_bed(): Bed | false {
-        return $this->bed_id !== null ? Bed::get_by_id($this->bed_id) : false;
+    public function exist_prescriptions(): bool {
+        return count($this->get_prescriptions()) > 0; 
     }
 
     public function get_room(): Room | false {
-        $bed = $this->get_bed();
-        return $bed !== false ? $bed->get_room() : false;
+
+        $room = $this->bed !== null ? $this->bed->get_room() : null;
+        return $room !== null ? $room: false;
     }
 
     // made static because this operation does not involve a specific "stay" object
@@ -137,12 +133,10 @@ class Stay extends Model {
             $row["admission_date"], // source: https://www.php.net/manual/en/datetime.createfromformat.php
             $row["planned_discharge_date"],
             $row["actual_discharge_date"] ?? null,
-            (int) $row["patient_id"],
-            (int) $row["service_id"],
-            (int) $row["bed_id"] ?? null 
+            Patient::get_by_id($row["patient_id"]),
+            Service::get_by_id($row["service_id"]),
+            Bed::get_by_id($row["bed_id"]) === false ? null : Bed::get_by_id($row["bed_id"]),
         );
     }
 }
-
-
 ?>

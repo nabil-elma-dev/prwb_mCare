@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once "framework/Model.php";
 require_once "framework/Authenticatable.php";
+require_once "Service.php";
+
 
 
 class Employee extends Model implements Authenticatable {
@@ -17,7 +19,7 @@ class Employee extends Model implements Authenticatable {
         private string $birth_date,
         private bool $is_active,
         private string $role,
-        private ?int $service_id,
+        private ?Service $service,
         private ?string $picture_path = null
     ) {
     }
@@ -59,12 +61,12 @@ class Employee extends Model implements Authenticatable {
     }
 
 
-    public function get_service_id(): int {
-        return $this->service_id;
+    public function get_service(): Service {
+        return $this->service;
     }
     
     public function has_service(): bool {
-        return $this->service_id !== null;
+        return $this->service !== null;
     }
 
     public function get_picture_path(): ?string {
@@ -135,7 +137,7 @@ class Employee extends Model implements Authenticatable {
             $row["birth_date"],
             (bool) $row["is_active"],
             $row["role"],
-            $row["service_id"] !== null ? (int) $row["service_id"] : null,
+            Service::get_by_id($row["service_id"]),
             $row["picture_path"] ?? null
         );
     }
