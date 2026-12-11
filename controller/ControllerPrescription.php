@@ -52,6 +52,10 @@ public function index(): void {
             //on recup la tab des drugs input
             $drugs_user_select = $_POST["drugs"] ?? [];
 
+            if ( !is_array($drugs_user_select)){
+              $drugs_user_select = []; 
+            }
+
             foreach ($drugs_user_select as $raw_id) {
                 $id = (int) $raw_id;
                 if (!in_array($id, $selected_drugs_ids, true))
@@ -61,6 +65,10 @@ public function index(): void {
 
             $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $start_date);
             $errors  = $prescription ->validate($stay, $end_date);
+            $persist = $prescription ->persist($prescription->stay_id() , $prescription->get_physician_id(), $prescription->get_start_date())
+
+            //test 
+
         }else {
             // submit pas bon ---> on reecrit les valeur par defaut du input
             $today = date("Y-m-d", strtotime($app_now));

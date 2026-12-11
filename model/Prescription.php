@@ -132,4 +132,16 @@ class Prescription extends Model {
         }
         return $errors;
     }
-}
+
+        //selected_drugs, start_date, end_date , Employe name and role 
+    public function persist( stay $stay_id,  Employe $Employe_id, DateTime $start_date) : bool{
+           self::execute(
+    Insert into prescription (stay_id, physician, start_date)
+        values ($stay_id , $Employe_id , $start_date ); 
+       
+
+           ) ;
+            return;
+    }
+
+}   
