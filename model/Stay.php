@@ -81,6 +81,10 @@ class Stay extends Model{
         return $current_date > ($this->get_discharge_date());
     }
 
+    public function get_status(){
+        return $this->it_is_tomorrow() ? "Upcoming" : "Current";
+    }
+
     public function get_patient(): Patient {
         return Patient::get_by_id($this->patient_id);
     }

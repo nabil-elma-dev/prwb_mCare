@@ -88,7 +88,12 @@ $app_now = AppTime::get_current_datetime();
                             ?>
                         </td>
                         <td>
-                            ----
+                            <?php $status = e((string)$stay->get_status()); ?>
+                            <?php if ($status === "Upcoming"): ?>
+                                <span class="badge rounded-pill text-bg-info"> <?= $status ?> </span>
+                            <?php elseif($status === "Current"): ?>
+                                <span class="badge rounded-pill text-bg-success"> <?= $status ?> </span>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <a href = "" class="btn btn-primary">Open</a>
