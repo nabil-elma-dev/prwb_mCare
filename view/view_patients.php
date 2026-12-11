@@ -66,6 +66,9 @@ $app_now = AppTime::get_current_datetime();
                                 >
                             <?= e($stay->get_patient()->get_last_name()) ?>
                             <?= e($stay->get_patient()->get_first_name()) ?>
+                            <?php if ($stay->get_patient()->is_allergic()): ?>
+                                <span class="badge rounded-pill text-bg-warning">Allergic</span>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <?= e($stay->get_patient()->get_national_registry_number()) ?>
