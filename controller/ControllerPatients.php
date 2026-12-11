@@ -7,6 +7,7 @@ require_once "framework/Configuration.php";
 require_once "framework/View.php";
 require_once "model/Employee.php";
 require_once "model/Stay.php";
+require_once "framework/Tools.php";
 
 class ControllerPatients extends Controller
 {
@@ -21,11 +22,11 @@ class ControllerPatients extends Controller
             $this->logout();
         }
 
-        if ($employee->has_service()){
+        if ($employee->has_service()) {
             $current_date = AppTime::get_current_datetime();
             $today = explode(" ", $current_date)[0];
             $delai = (int) Configuration::get("my_patients_upcoming_hours");
-            
+
             // Using DateTime() instead of date()
             $new_date = new DateTime($current_date);
             $new_date->modify("+" . $delai . " hours");
@@ -35,9 +36,31 @@ class ControllerPatients extends Controller
         }
 
         (new View("patients"))->show(["user" => $employee, "stays" => $stays]);
-
     }
 
-}
+    public function photo(): void
+    {
+        
+        $patient_id = isset($_GET["param1"]) && $_GET["param1"] !== "" ? (int) $_GET["param1"] : 0;
+        $patient = Patient::get_by_id($patient_id);
+        if ($patient === false || !$patient->has_picture()){
+            Tools::abort("Not found", 404);
+        }
 
-?>
+        $path_file = (string) $patient->get_picture_path();
+        $thumb = isset($_GET["param2"]) && $_GET["param2"] === "thumb";
+        $info_path = pathinfo($path_file);
+
+        if ($thumb){
+            $path_file = $info_path["dirname"] . "/" . $info_path["filename"] . "_thumbnail." . $info_path["extension"];
+        }
+        if (!is_file($path_file)){
+            Tools::abort("Not found", 404);
+        }
+        header("Content-Type: image/jpeg");
+        header("Cache-Control: private, max-age=0, must-revalidate");
+        header("Content-Length: " . (string) filesize($path_file));
+        readfile($path_file);
+        die();
+    }
+}
