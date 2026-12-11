@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 require_once "framework/Model.php";
+require_once "Service.php";
 
 class Room extends Model {
 
     public function __construct(
         private ?int $id,
         private int $number,
-        private int $service_id
+        private Service $service
     ) {
     }
 
@@ -19,6 +20,10 @@ class Room extends Model {
 
     public function get_number(): int {
         return $this->number;
+    }
+
+    public function get_service(): Service {
+        return $this->service;
     }
 
     public static function get_by_id(int $id): Room|false {
@@ -32,6 +37,9 @@ class Room extends Model {
     }
 
     private static function from_row(array $row): Room {
-        return new Room((int) $row["id"], (int) $row["number"], (int) $row["service_id"]);
+        return new Room(
+            (int) $row["id"], 
+            (int) $row["number"], 
+            Service::get_by_id((int) $row["service_id"]));
     }
 }

@@ -22,6 +22,14 @@ class Service extends Model {
         return $this->name;
     }
 
+    public function get_physician_id(): int {
+        return $this->head_physician;
+    }
+
+    public function get_nurse_id(): int {
+        return $this->head_nurse;
+    } 
+
     public static function get_by_id(int $id): Service|false {
         $service = false;
         $stmt = self::execute("SELECT * FROM services WHERE id = :id", ["id" => $id]);

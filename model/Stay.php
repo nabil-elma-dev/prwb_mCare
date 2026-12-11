@@ -135,7 +135,7 @@ class Stay extends Model {
             $row["actual_discharge_date"] ?? null,
             Patient::get_by_id($row["patient_id"]),
             Service::get_by_id($row["service_id"]),
-            Bed::get_by_id($row["bed_id"]) === false ? null : Bed::get_by_id($row["bed_id"]),
+            $row["bed_id"] !== null ? Bed::get_by_id($row["bed_id"]) : null,
         );
     }
 }

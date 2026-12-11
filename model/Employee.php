@@ -137,7 +137,9 @@ class Employee extends Model implements Authenticatable {
             $row["birth_date"],
             (bool) $row["is_active"],
             $row["role"],
-            Service::get_by_id($row["service_id"]),
+            $row["service_id"] !== null ? 
+                Service::get_by_id($row["service_id"]) 
+                : null,
             $row["picture_path"] ?? null
         );
     }
