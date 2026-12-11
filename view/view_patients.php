@@ -77,7 +77,15 @@ $app_now = AppTime::get_current_datetime();
                             <?= e($stay->get_discharge_date()) ?>
                         </td>
                         <td>
-                            <!-- <?= e($stay->get_room()->get_number()) ?> / <?= e($stay->get_bed()->get_position()) ?> -->
+                            <?php $bed = $stay->get_bed();
+                                if($bed !== false){
+                                    echo e((string) $bed->get_room()->get_number()) ;
+                                    echo '/'; 
+                                    echo e((string) $bed->get_position());
+                                }else{
+                                    echo '-';
+                                }
+                            ?>
                         </td>
                         <td>
                             ----
