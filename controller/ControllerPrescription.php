@@ -52,20 +52,40 @@ public function index(): void {
             //on recup la tab des drugs input
             $drugs_user_select = $_POST["drugs"] ?? [];
 
+            if (!is_array($drugs_user_select)) {
+                $drugs_user_select = [];
+            }
+
             foreach ($drugs_user_select as $raw_id) {
                 $id = (int) $raw_id;
                 if (!in_array($id, $selected_drugs_ids, true))
-                    $selected_drugs_ids = $id;
+                    $selected_drugs_ids[] = $id;
             }
 
 
             $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $start_date);
-            $errors  = $prescription ->validate($stay, $end_date);
+            $errors  = $prescription ->validate($stay, $end_date, $selected_drugs_ids);
+
+            //test
+            if ( empty($errors) && !empty($selected_drugs_ids) ) {
+                print_r( "Forumalaire passe");
+            }else{
+
+                echo"Nope pas passe";
+                echo " <br>";
+                print_r($selected_drugs_ids);
+                echo " <br>";
+
+                print_r(  $errors );
+
+
+            }
+
         }else {
             // submit pas bon ---> on reecrit les valeur par defaut du input
             $today = date("Y-m-d", strtotime($app_now));
             $start_date = max($today, $stay->get_admission_date());
-            $end_date = $stay->get_planned_discharge_date();
+            $end_date = $stay->get_planned_discharge_date() ;
         }
 
          (new View("add_prescription")) -> show ([

@@ -97,7 +97,7 @@ class Prescription extends Model {
         return $formt_de_date_attendu !== false && $formt_de_date_attendu->format("Y-m-d") === $date;
     }
 
-    public function validate(Stay $stay, string $end_date): array {
+    public function validate(Stay $stay, string $end_date, array $drugs_ids): array {
         $errors = [];
 
         // verif format et si vide
@@ -130,6 +130,31 @@ class Prescription extends Model {
             }
 
         }
+        $date_ok = empty($errors);
+
+        // validation drugs
+        if(count($drugs_ids )==0) {
+            $errors["drugs"][] = "Select at leat oone drug";
+        }
+
+        //verif alergie et chevauchement
+         $patient = $stay->get_patient();
+        foreach ($drugs_ids as $drugs_id) {
+            $drug_objet = Drug::get_by_id($drugs_id);
+
+            if ($drug_objet->is_allergenic() && $patient->is_allergic()){
+                $errors["drugs"][$drugs_id][] = "Cannot prescribe allergic drug to allergic patient";
+
+            }elseif ($date_ok && self:: drug_overlap($stay->get_id(), $drugs_id, $this->start_date, $end_date)) {
+                $errors["drugs"][$drugs_id][] = "This drug is already prescribed for time period ";
+            }
+        }
+
+
         return $errors;
+    }
+
+    public function drug_overlap( int $stay, int $drugs_id, string $start_date, string $end_date  ): bool {
+        return false;
     }
 }

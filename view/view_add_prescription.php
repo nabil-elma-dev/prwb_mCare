@@ -70,7 +70,7 @@
 
                         <div>
                             <input type="checkbox"
-                                   id="" name="drugs"
+                                   id="<?=$drug->get_id() ?>" name="drugs[]"
                                    value="<?= $drug->get_id() ?>">
                             <label>
                                 <?= e($drug->get_active_ingredient()) ?>
@@ -82,7 +82,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary">Create prescription</button>
-                <a  class="btn btn-outline-secondary">Cancel</a>
+                <a href="prescription/add/<?= $stay->get_id() ?>" class="btn btn-outline-secondary">Cancel</a>
             </form>
 
 
