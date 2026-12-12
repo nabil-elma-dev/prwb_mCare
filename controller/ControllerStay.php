@@ -6,7 +6,7 @@ require_once "framework/Configuration.php";
 require_once "framework/View.php";
 require_once "model/Employee.php";
 require_once "model/Stay.php";
-require_once "model/Room.php";
+require_once "model/Drug_administration.php";
 
 class ControllerStay extends Controller {
     public function index(): void {
@@ -37,6 +37,9 @@ class ControllerStay extends Controller {
         
         // get array of prescriptions        
         $prescriptions = $stay->get_prescriptions();
+    
+        // get next 4 drug administrations
+        $next_drug_administrations = $stay->get_next_four_drug_administrations();
 
         // build view
         (new View("stay"))->show([ "patient" => $patient, 
@@ -44,7 +47,8 @@ class ControllerStay extends Controller {
                                     "bed" => $bed,
                                     "room" => $room,
                                     "user" => $employee,
-                                    "prescriptions" => $prescriptions ]);
+                                    "prescriptions" => $prescriptions,
+                                    "next_drug_administrations" => $next_drug_administrations ]);
     }
 
     public function realized(): void {}

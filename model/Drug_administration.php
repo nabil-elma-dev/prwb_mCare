@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 require_once "framework/Model.php";
+require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
 require_once "Drug.php";
 require_once "Employee.php";
 require_once "Prescription.php";
-
 
 class Drug_administration extends Model {
     public function __construct(
@@ -14,8 +14,8 @@ class Drug_administration extends Model {
         private ?Employee $employee,
         private string $administered_at,
         private Prescription $prescription,
+        private ?string $memo,
         private int $quantity = 0,
-        private ?string $memo 
     ) {}
 
     public function get_id(): mixed {
@@ -34,8 +34,13 @@ class Drug_administration extends Model {
         return $this->administered_at;
     }
 
-    public function get_Prescription(): Prescription {
+    public function get_prescription(): Prescription {
         return $this->prescription;
+    }
+
+    // probably will never be called, might delete this method in a future commit
+    public function get_stay(): Stay {
+        return $this->prescription->get_stay();
     }
 
     public function get_quantity(): mixed {
@@ -48,7 +53,7 @@ class Drug_administration extends Model {
 
     public static function get_by_id(mixed $id): Drug_administration|false {
         $drug_administration = false;
-        $stmt = self::execute("SELECT * FROM Drug_administration WHERE id = :id", ["id" => $id]);
+        $stmt = self::execute("SELECT * FROM drug_administrations WHERE id = :id", ["id" => $id]);
         $row = $stmt->fetch();
         if ($row !== false) {
             $drug_administration = self::object_builder_from_row($row);
@@ -63,8 +68,8 @@ class Drug_administration extends Model {
             $row["employee_id"] !== null ? Employee::get_by_id($row["employee_id"]) : null,
             $row["administered_at"],
             $row["prescription_id"] !== null ? Prescription::get_by_id($row["prescription_id"]) : null,
+            $row["memo"] ?? null,
             (int) $row["quantity"] = 0,
-            $row["memo"] ?? null
         );
     }  
 }

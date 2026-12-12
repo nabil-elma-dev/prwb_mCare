@@ -7,6 +7,7 @@
  * @var Bed $bed
  * @var Room $room
  * @var array $prescriptions
+ * @var array $next_drug_administrations
  */
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
