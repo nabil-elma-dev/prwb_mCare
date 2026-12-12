@@ -27,3 +27,7 @@
 .drugs_column {
   margin-left: -15px;
 }
+
+small {
+  color: rgba(0, 0, 0, 0.5);
+}

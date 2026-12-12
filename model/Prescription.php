@@ -12,7 +12,7 @@ class Prescription extends Model {
         private Stay $stay,
         private Employee $physician,
         private string $start_date,
-        private ?Employee $nurse_id = null,
+        private ?Employee $nurse = null,
         private ?bool $is_validated = null
     ) {
     }
@@ -73,19 +73,12 @@ class Prescription extends Model {
         return $prescriptions;
     }
 
-    public function get_drug_administrations(array $prescriptions): array {
-        foreach ($prescriptions as $prescription) {
-            $prescription->get_id();    
-        }
-        // todo: find a way to sort whole list after grubbing each sub-list using each id_prescription(s)
-    }
-
-    public function drug_already_administered_once($drug_id): bool {
+    public function any_drug_already_administered_once(): bool {
         $stmt = self::execute(" SELECT 1 
                                 FROM drug_administrations 
                                 WHERE prescription_id = :prescription_id 
-                                    AND drug_id = :drug_id", 
-            ["prescription_id" => $this->id, "drug_id" => $drug_id]
+                                    AND employee_id IS NOT NULL", 
+            ["prescription_id" => $this->id]
         );
         $row = $stmt->fetch();
         return $row !== false;

@@ -199,30 +199,36 @@ $app_now_hour = explode(" ",$app_now)[1];
                                 $drug_prescriptions = $prescription->get_drug_prescriptions();
                                 foreach ($prescriptions as $prescription) : 
                             ?>
-                                <ul>
+                                <ul class="col-auto d-inline">
                                     <?php foreach ($drug_prescriptions as $drug_prescription) :?>
                                         <?php $drug = $drug_prescription->get_drug(); ?>
-                                        <li> 
+                                        <li class> 
                                             <?= $drug->get_active_ingredient() ?> 
                                             <?= $drug->get_dose_per_administration() ?>
                                             <i class="bi bi-dash-lg"></i>  
                                             <?= $drug->get_times_per_day() ?>x/day <i class="bi bi-arrow-right-short"></i> 
                                             <?= $drug_prescription->get_end_date(); ?> 
-                                            <?php if ($prescription->drug_already_administered_once($drug->get_id())) : ?>
+                                            <?php if ($prescription->any_drug_already_administered_once()) : ?>
                                                 <p>
                                                     <small>
                                                         Already administered <i class="bi bi-dash-lg"></i> cannot delete
                                                     </small>
                                                 </p>
-                                            <?php elseif ($user->is_physician()) : ?>
-                                                <a href="" class="btn btn-sm btn-outline-danger ms-3"> Delete </a>           
                                             <?php endif; ?>
                                         </li>
                                     <?php endforeach; ?>
                                 </ul> 
+                                <?php if (!$prescription->any_drug_already_administered_once() 
+                                    && $user->is_physician()) 
+                                : ?>
+                                    <div class="col-2">
+                                        <a href="" class="btn btn-sm btn-outline-danger ms-3 mt-2"> Delete </a>                
+                                    </div>
+                                <?php endif ?>
                             <?php endforeach; ?>
                         </div>
                     </div>
+                    
                 </div>
 
             <?php else : ?>
