@@ -17,7 +17,6 @@ class ControllerStay extends Controller {
         // get stay object
         $stay_id = $_GET["param1"] ?? "";
         $stay = Stay::get_by_id($stay_id);
-        $service = $stay->get_service();
         
         // Redirect if the stay does not exist or if the employee does not provide the service associated with it        
         if ($stay === false 
@@ -25,6 +24,8 @@ class ControllerStay extends Controller {
         {
             $this->redirect("patient", "index"); // n.b.: my_patient view has not been implemented yet  
         }
+
+        $service = $stay->get_service();
 
         // get patient object
         $patient = $stay->get_patient();

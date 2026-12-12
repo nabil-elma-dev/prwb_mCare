@@ -34,7 +34,6 @@ $app_now_hour = explode(" ",$app_now)[1];
             include "card_employee.html";
         ?>
 
-
         <!--Section 1 : stay's info--> 
         <section class="stay">
 
@@ -234,6 +233,37 @@ $app_now_hour = explode(" ",$app_now)[1];
         <section class="drug_administration">
             <h5 class="mt-3"> Next administrations </h5> 
             <?php if ($stay->exist_prescriptions()) : ?>   
+                
+                <!-- Row 1 - titles -->
+                <div class="row mt-1 prescription_head">
+                    <!-- Column 1: When -->
+                    <div class="col-1">
+                        <div class="row prescription_title">
+                            <span class="fw-bold">When</span>
+                        </div>
+                    </div>
+            
+                    <!-- Column 2:  Drug -->
+                    <div class="col-2">
+                        <div class="row prescription_title">
+                            <span class="fw-bold">Drug</span>
+                        </div>
+                    </div>
+            
+                    <!-- Column 3 : Qty -->    
+                    <div class="col-3">
+                        <div class="row prescription_title">
+                            <span class="fw-bold">Prescribe Dose</span>
+                        </div>
+                    </div>
+
+                    <!-- Column 4 : Memo -->    
+                    <div class="col-auto">
+                        <div class="row prescription_title">
+                            <span class="fw-bold drugs_column">Encode</span>
+                        </div>
+                    </div>
+                </div>
             
             <?php else : ?>
                 <p> No upcoming administration. </p>

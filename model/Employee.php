@@ -61,7 +61,7 @@ class Employee extends Model implements Authenticatable {
     }
 
 
-    public function get_service(): Service {
+    public function get_service(): ?Service {
         return $this->service;
     }
     
