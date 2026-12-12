@@ -242,36 +242,74 @@ $app_now_hour = explode(" ",$app_now)[1];
             <?php if ($stay->exist_prescriptions()) : ?>   
                 
                 <!-- Row 1 - titles -->
-                <div class="row mt-1 prescription_head">
+                <div class="row mt-1 administrations_due_head">
                     <!-- Column 1: When -->
-                    <div class="col-1">
-                        <div class="row prescription_title">
-                            <span class="fw-bold">When</span>
-                        </div>
+                    <div class="col-3">
+                        <span class="fw-bold">When</span>
                     </div>
             
                     <!-- Column 2:  Drug -->
                     <div class="col-2">
-                        <div class="row prescription_title">
-                            <span class="fw-bold">Drug</span>
-                        </div>
+                        <span class="fw-bold">Drug</span>
                     </div>
             
-                    <!-- Column 3 : Qty -->    
+                    <!-- Column 3 : Prescribed dose -->    
                     <div class="col-3">
-                        <div class="row prescription_title">
-                            <span class="fw-bold">Prescribe Dose</span>
-                        </div>
+                        <span class="fw-bold">Prescribe Dose</span>
                     </div>
 
-                    <!-- Column 4 : Memo -->    
-                    <div class="col-auto">
-                        <div class="row prescription_title">
-                            <span class="fw-bold drugs_column">Encode</span>
+                    <?php if ($user->is_nurse()): ?>
+                        <!-- Column 4 : Encode -->    
+                        <div class="col-auto">
+                            <div class="row prescription_title">
+                                <span class="fw-bold drugs_column">Encode</span>
+                            </div>
                         </div>
-                    </div>
+                    <?php endif; ?>
+
                 </div>
             
+                <!-- Row 2 - data -->
+                <div class="row mt-1 administrations_due_info">
+
+                    <!-- Column 1: Administered at -->
+                    <div class="col-3">
+                        <?php foreach ($next_drug_administrations as $drug_administration):  ?>
+                            <div class="row administration_due_data">
+                                <span> <?= $drug_administration->get_administered_at()?> </span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <!-- Column 2: Drug -->
+                    <div class="col-2">
+                        <?php foreach ($next_drug_administrations as $drug_administration):  ?>
+                            <div class="row administration_due_data">
+                                <span> <?= $drug_administration->get_drug()->get_active_ingredient()?> </span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <!-- Column 3: Dose --> 
+                    <div class="col-auto">
+                        <?php foreach ($next_drug_administrations as $drug_administration):  ?>
+                            <div class="row administration_due_data">
+                                <span> <?= $drug_administration->get_drug()->get_dose_per_administration()?> </span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <!-- Column 4: if nurse, encode --> 
+                    <?php if ($user->is_nurse()): ?>
+                        <div class="col-auto">
+                            <?php foreach ($next_drug_administrations as $drug_administration):  ?>
+                                <!--TODO: encode column-->
+                                <!-- TODO: refactoring by converting "active prescription" and "next administrations" into tables"
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
             <?php else : ?>
                 <p> No upcoming administration. </p>
             <?php endif; ?>
