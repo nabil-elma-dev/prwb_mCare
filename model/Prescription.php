@@ -73,6 +73,14 @@ class Prescription extends Model {
         return $prescriptions;
     }
 
+    public function get_drug_administrations(array $prescriptions): array {
+        foreach ($prescriptions as $prescription) {
+            $stmt = self::execute("", []
+            );    
+        }
+        // todo: find a way to sort whole list after grubbing each sub-list using each id_prescription(s)
+    }
+
     public function drug_already_administered_once($drug_id): bool {
         $stmt = self::execute(" SELECT 1 
                                 FROM drug_administrations 
