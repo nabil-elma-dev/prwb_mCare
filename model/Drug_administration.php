@@ -7,7 +7,7 @@ require_once "Employee.php";
 require_once "Prescription.php";
 
 
-class Drug_prescription extends Model {
+class Drug_administration extends Model {
     public function __construct(
         private ?int $id,
         private Drug $drug,
@@ -46,18 +46,18 @@ class Drug_prescription extends Model {
         return $this->memo;
     }
 
-    public static function get_by_id(mixed $id): Drug_prescription|false {
-        $drug_prescription = false;
-        $stmt = self::execute("SELECT * FROM Drug_prescription WHERE id = :id", ["id" => $id]);
+    public static function get_by_id(mixed $id): Drug_administration|false {
+        $drug_administration = false;
+        $stmt = self::execute("SELECT * FROM Drug_administration WHERE id = :id", ["id" => $id]);
         $row = $stmt->fetch();
         if ($row !== false) {
-            $drug_prescription = self::object_builder_from_row($row);
+            $drug_administration = self::object_builder_from_row($row);
         }
-        return $drug_prescription;
+        return $drug_administration;
     }
 
-    private static function object_builder_from_row(array $row) : Drug_prescription {
-        return new Drug_prescription(
+    private static function object_builder_from_row(array $row) : Drug_administration {
+        return new Drug_administration(
             (int) $row["id"],
             Drug::get_by_id($row["drug_id"]),
             $row["employee_id"] !== null ? Employee::get_by_id($row["employee_id"]) : null,

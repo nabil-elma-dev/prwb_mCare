@@ -75,8 +75,7 @@ class Prescription extends Model {
 
     public function get_drug_administrations(array $prescriptions): array {
         foreach ($prescriptions as $prescription) {
-            $stmt = self::execute("", []
-            );    
+            $prescription->get_id();    
         }
         // todo: find a way to sort whole list after grubbing each sub-list using each id_prescription(s)
     }

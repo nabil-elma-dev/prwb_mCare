@@ -17,7 +17,7 @@ class ControllerStay extends Controller {
         // get stay object
         $stay_id = $_GET["param1"] ?? "";
         $stay = Stay::get_by_id($stay_id);
-        $service = $stay !== false ? $stay->get_service() : false; // mandatory verification, otherwise member method on boolean would trigger an error
+        $service = $stay !== false ? $stay->get_service() : false; // mandatory check, otherwise member method on boolean would trigger an error
 
         // Redirect if the stay does not exist or if the employee does not provide the service associated with it        
         if ($stay === false 
