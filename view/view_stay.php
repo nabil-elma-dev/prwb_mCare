@@ -127,114 +127,77 @@ $app_now_hour = explode(" ",$app_now)[1];
         </section>
 
 
-        <!-- Section 2 : prescription(s) info -->
+        <!-- Section 2 : prescription(s) info -->        
         <section class="prescription">
+
             <h5 class="mt-3">Active prescriptions</h5> 
+            
             <?php if ($stay->exist_prescriptions()) : ?>   
-                
-                <!-- Row 1 - titles -->
-                <div class="row mt-1 prescription_head">
-                    <!-- Column 1: ID -->
-                    <div class="col-1">
-                        <div class="row prescription_title">
-                            <span class="fw-bold">ID</span>
-                        </div>
-                    </div>
             
-                    <!-- Column 2:  start -->
-                    <div class="col-2">
-                        <div class="row prescription_title">
-                            <span class="fw-bold">Start</span>
-                        </div>
-                    </div>
-            
-                    <!-- Column 3 : Physician -->    
-                    <div class="col-3">
-                        <div class="row prescription_title">
-                            <span class="fw-bold">Physician</span>
-                        </div>
-                    </div>
-
-                    <!-- Column 4 : Drugs -->    
-                    <div class="col-auto">
-                        <div class="row prescription_title">
-                            <span class="fw-bold drugs_column">Drugs</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Row 2 - data -->    
-                <div class="row mt-1 prescription_info">            
-                    <!-- Column 1 : prescription_id -->    
-                    <div class="col-1">
-                        <?php foreach ($prescriptions as $prescription) : ?>
-                            <div class="row prescription_data">
-                                <span> <?= $prescription->get_id() ?> </span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <!-- Column 2 : start_date -->    
-                    <div class="col-2">
-                        <?php foreach ($prescriptions as $prescription) : ?>
-                            <div class="row prescription_data">
-                                <span> <?= $prescription->get_start_date() ?> </span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <!-- Column 3 : Physician informations -->    
-                    <div class="col-3">
-                        <div class="row prescription_data">
-                            <span> <?= $user->get_id() ?> 
-                                <?= $user->get_first_name() ?> 
-                                <?= $user->get_last_name() ?> 
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Column 4 : Drug specs -->    
-                    <div class="col-auto">
-                        <div class="row prescription_data">
-                            <?php 
-                                $drug_prescriptions = $prescription->get_drug_prescriptions();
-                                foreach ($prescriptions as $prescription) : 
-                            ?>
-                                <ul class="col-auto d-inline">
-                                    <?php foreach ($drug_prescriptions as $drug_prescription) :?>
-                                        <?php $drug = $drug_prescription->get_drug(); ?>
-                                        <li class> 
-                                            <?= $drug->get_active_ingredient() ?> 
-                                            <?= $drug->get_dose_per_administration() ?>
-                                            <i class="bi bi-dash-lg"></i>  
-                                            <?= $drug->get_times_per_day() ?>x/day <i class="bi bi-arrow-right-short"></i> 
-                                            <?= $drug_prescription->get_end_date(); ?> 
-                                            <?php if ($prescription->any_drug_already_administered_once()) : ?>
-                                                <p>
-                                                    <small>
-                                                        Already administered <i class="bi bi-dash-lg"></i> cannot delete
-                                                    </small>
-                                                </p>
-                                            <?php endif; ?>
-                                        </li>
-                                    <?php endforeach; ?>
-                                </ul> 
-                                <?php if (!$prescription->any_drug_already_administered_once() 
-                                    && $user->is_physician()) 
-                                : ?>
-                                    <div class="col-2">
-                                        <a href="" class="btn btn-sm btn-outline-danger ms-3 mt-2"> Delete </a>                
-                                    </div>
-                                <?php endif ?>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
+                <table class="table table-striped align-top">
                     
-                </div>
+                    <!--prescription's head-->
+                    <thead>
+                        <tr>
+                            <th class="fw-bold"> ID </th>
+                            <th class="fw-bold"> Start </th>
+                            <th class="fw-bold"> Physician </th>
+                            <th class="fw-bold"> Drugs </th>
+                        </tr>           
+                    </thead>
+
+                    <!-- prescription's data -->
+                    <tbody>
+                        <?php foreach ($prescriptions as $prescription) : ?>
+                        <tr>
+                                <td> <?= $prescription->get_id() ?> </td>
+                                <td> <?= $prescription->get_start_date() ?> </td>
+                                <td>
+                                    <?php $physician = $prescription->get_physician(); ?>
+                                    <?= $physician->get_id() ?>
+                                    <?= $physician->get_first_name() ?>
+                                    <?= $physician->get_last_name() ?>
+                                </td>
+
+                                <td>
+                                    <?php $drug_prescriptions = $prescription->get_drug_prescriptions(); ?>
+                                    <ul class="ps-3 mb-0">
+                                        <?php foreach ($drug_prescriptions as $drug_prescription) :?>
+                                        <?php $drug = $drug_prescription->get_drug(); ?>
+                                            <li>                                            
+                                                <?= $drug->get_active_ingredient() ?>
+                                                <?= $drug->get_dose_per_administration() ?>
+                                                <i class="bi bi-dash-lg"></i>
+                                                <?= $drug->get_times_per_day() ?>x/day
+                                                <i class="bi bi-arrow-right-short"></i>
+                                                <?= $drug_prescription->get_end_date() ?>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                    <?php if ($prescription->any_drug_already_administered_once()) : ?>
+                                        <p class="text-muted mb-0">    
+                                            <small>
+                                                Already administered — cannot delete.
+                                            </small>
+                                        </p>
+                                    <?php endif; ?>
+                                </td> 
+                                <?php if ($user->is_physician()) : ?>
+                                    <td>
+                                        <a href="" class="btn btn-sm btn-outline-danger mt-2">
+                                            Delete
+                                        </a>
+                                    </td>
+                                <?php endif; ?>                   
+                            </tr>
+                        <?php endforeach; ?>    
+                    </tbody>                
+                </table>
 
             <?php else : ?>
                 <p> No active prescriptions at this App Time. </p>
-            <?php endif; ?>        
+            <?php endif; ?> 
+        
         </section>           
 
         <section class="drug_administration">
