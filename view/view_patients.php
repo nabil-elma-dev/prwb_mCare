@@ -25,6 +25,11 @@ $app_now = AppTime::get_current_datetime();
 
         <?php include "card_time.html" ?>
         <?php include "card_main.html" ?>
+        <?php if (!$user->has_service()): ?>
+            <div class="alert alert-warning mb-0">
+                    You are not assigned to a service yet.
+            </div>
+        <?php else: ?>
 
         <div class="d-flex align-items-center mb-4 gap-2">
 
@@ -62,8 +67,9 @@ $app_now = AppTime::get_current_datetime();
                                     class="img-fluid img-thumbnail"
                                     width = <?=  Configuration::get("picture_width") ?>
                                     height = <?=  Configuration::get("picture_height") ?>
-                            <?php endif; ?>
                                 >
+                            <?php endif; ?>
+                                
                             <?= e($stay->get_patient()->get_last_name()) ?>
                             <?= e($stay->get_patient()->get_first_name()) ?>
                             <?php if ($stay->get_patient()->is_allergic()): ?>
@@ -105,6 +111,7 @@ $app_now = AppTime::get_current_datetime();
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <?php endif; ?>
     </div>
 </body>
 
