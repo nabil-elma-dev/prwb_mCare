@@ -42,7 +42,7 @@ $app_now = AppTime::get_current_datetime();
         </div>
 
         <div>
-            <span>Current stays and admissions within the next 24 hours.</span>
+            <span>Current stays and admissions within the next <?= Configuration::get("my_patients_upcoming_hours") ?> hours.</span>
         </div>
 
         <table class="table align-middle">
@@ -90,7 +90,7 @@ $app_now = AppTime::get_current_datetime();
                             <?php $bed = $stay->get_bed();
                                 if($bed !== false){
                                     echo e((string) $bed->get_room()->get_number()) ;
-                                    echo '/'; 
+                                    echo ' / '; 
                                     echo e((string) $bed->get_position());
                                 }else{
                                     echo '-';
