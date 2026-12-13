@@ -182,7 +182,7 @@ $app_now_hour = explode(" ",$app_now)[1];
                                         </p>
                                     <?php endif; ?>
                                 </td> 
-                                <?php if ($user->is_physician()) : ?>
+                                <?php if ($user->is_physician() && !$prescription->any_drug_already_administered_once()) : ?>
                                     <td>
                                         <a href="" class="btn btn-sm btn-outline-danger mt-2">
                                             Delete
@@ -200,83 +200,42 @@ $app_now_hour = explode(" ",$app_now)[1];
         
         </section>           
 
+        <!-- Section 3 : next drug prescriptions -->        
         <section class="drug_administration">
+           
             <h5 class="mt-3"> Next administrations </h5> 
-            <?php if ($stay->exist_prescriptions()) : ?>   
-                
-                <!-- Row 1 - titles -->
-                <div class="row mt-1 administrations_due_head">
-                    <!-- Column 1: When -->
-                    <div class="col-3">
-                        <span class="fw-bold">When</span>
-                    </div>
             
-                    <!-- Column 2:  Drug -->
-                    <div class="col-2">
-                        <span class="fw-bold">Drug</span>
-                    </div>
+            <?php if ($stay->exist_prescriptions()) : ?> 
+                <table class="table table-sm">
+
+                    <!--administration's head-->
+                    <thead>
+                        <tr>
+                            <th class="fw-bold"> When </th>
+                            <th class="fw-bold"> Drug </th>
+                            <th class="fw-bold"> Prescribe Dose </th>
+                            <?php if ($user->is_nurse()): ?>
+                                <th class="fw-bold"> Encode </th>
+                            <?php endif; ?>
+                        </tr>           
+                    </thead> 
+
+                    <!-- administration's data -->
+                    <?php foreach ($next_drug_administrations as $drug_administration):  ?>
+                        <tr>
+                            <td> <?= $drug_administration->get_administered_at()?> </td>
+                            <td> <?= $drug_administration->get_drug()->get_active_ingredient()?> </td>
+                            <td> <?= $drug_administration->get_drug()->get_dose_per_administration()?> </td>
+                            <?php if ($user->is_nurse()): ?>
+                                <td> <!-- todo: form encoding administration --> </td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endforeach; ?>
             
-                    <!-- Column 3 : Prescribed dose -->    
-                    <div class="col-3">
-                        <span class="fw-bold">Prescribe Dose</span>
-                    </div>
-
-                    <?php if ($user->is_nurse()): ?>
-                        <!-- Column 4 : Encode -->    
-                        <div class="col-auto">
-                            <div class="row prescription_title">
-                                <span class="fw-bold drugs_column">Encode</span>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-
-                </div>
-            
-                <!-- Row 2 - data -->
-                <div class="row mt-1 administrations_due_info">
-
-                    <!-- Column 1: Administered at -->
-                    <div class="col-3">
-                        <?php foreach ($next_drug_administrations as $drug_administration):  ?>
-                            <div class="row administration_due_data">
-                                <span> <?= $drug_administration->get_administered_at()?> </span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <!-- Column 2: Drug -->
-                    <div class="col-2">
-                        <?php foreach ($next_drug_administrations as $drug_administration):  ?>
-                            <div class="row administration_due_data">
-                                <span> <?= $drug_administration->get_drug()->get_active_ingredient()?> </span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <!-- Column 3: Dose --> 
-                    <div class="col-auto">
-                        <?php foreach ($next_drug_administrations as $drug_administration):  ?>
-                            <div class="row administration_due_data">
-                                <span> <?= $drug_administration->get_drug()->get_dose_per_administration()?> </span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <!-- Column 4: if nurse, encode --> 
-                    <?php if ($user->is_nurse()): ?>
-                        <div class="col-auto">
-                            <?php foreach ($next_drug_administrations as $drug_administration):  ?>
-                                <!--TODO: encode column-->
-                                <!-- TODO: refactoring by converting "active prescription" and "next administrations" into tables"
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-
             <?php else : ?>
                 <p> No upcoming administration. </p>
             <?php endif; ?>
-                
+        
         </section>
     </div>    
 </body>
