@@ -61,7 +61,8 @@ $app_now = AppTime::get_current_datetime();
                 <?php foreach ($stays as $stay): ?>
                     <tr>
                         <td>
-                            <?php if ($stay->get_patient()->has_picture()): ?>
+                            <?php $patient = $stay->get_patient(); ?>
+                            <?php if ($patient->has_picture()): ?>
                                 <img src="patients/photo/<?= e((string) $stay->get_patient_id()) ?>"
                                     alt="photo"
                                     class="img-fluid img-thumbnail"
@@ -70,14 +71,14 @@ $app_now = AppTime::get_current_datetime();
                                 >
                             <?php endif; ?>
                                 
-                            <?= e($stay->get_patient()->get_last_name()) ?>
-                            <?= e($stay->get_patient()->get_first_name()) ?>
-                            <?php if ($stay->get_patient()->is_allergic()): ?>
+                            <?= e($patient->get_last_name()) ?>
+                            <?= e($patient->get_first_name()) ?>
+                            <?php if ($patient->is_allergic()): ?>
                                 <span class="badge rounded-pill text-bg-warning">Allergic</span>
                             <?php endif; ?>
                         </td>
                         <td>
-                            <?= e($stay->get_patient()->get_national_registry_number()) ?>
+                            <?= e($patient->get_national_registry_number()) ?>
                         </td>
                         <td>
                             <?= e($stay->get_admission_date()) ?>
