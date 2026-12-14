@@ -120,7 +120,7 @@ class Stay extends Model {
                                     AND d_a.employee_id IS NULL 
                                     AND date(d_a.administered_at) >= :current_date
                                 ORDER BY d_a.administered_at, d_a.drug_id 
-                                LIMIT 4", // tried grabbing next_planned_limit from dev.ini, but got an error message
+                                LIMIT 4", // tried grabbing next_planned_limit from dev.ini with Configuration::get, but got an error message
                                 [
                                     "stay_id" => $this->id,
                                     "current_date" => $current_date,

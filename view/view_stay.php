@@ -224,7 +224,10 @@ $app_now_hour = explode(" ",$app_now)[1];
                     <!-- administration's data -->
                     <?php foreach ($next_drug_administrations as $drug_administration):  ?>
                         <tr>
-                            <td> <?= $drug_administration->get_administered_at()?> </td>
+                            <td> 
+                                <?= $drug_administration->get_administered_at()?> 
+                            <!-- todo: calculating interval and showing badge accordingly-->
+                            </td>
                             <td> <?= $drug_administration->get_drug()->get_active_ingredient()?> </td>
                             <td> <?= $drug_administration->get_drug()->get_dose_per_administration()?> </td>
                             <?php if ($user->is_nurse()): ?>
@@ -283,7 +286,7 @@ $app_now_hour = explode(" ",$app_now)[1];
                     
                     <!-- realization's data -->
                     <tbody>
-                            <?php for ($i = 0; $i < 5; ++$i) : ?>
+                            <?php for ($i = 0; $i < Configuration::get("realized_preview_limit"); ++$i) : ?>
                             <tr>
                                 <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_administered_at() : "" ?> </td>
                                 <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_drug()->get_active_ingredient() : "" ?> </td>
@@ -299,7 +302,7 @@ $app_now_hour = explode(" ",$app_now)[1];
                     </tbody>
                 </table>
 
-                <?php if (count($realized_administrations) > 5) : ?>
+                <?php if (count($realized_administrations) > Configuration::get("realized_preview_limit")) : ?>
                     <a href="" class="btn btn-sm btn-outline-secondary"> Show all </a>  
                 <?php endif ?>     
             

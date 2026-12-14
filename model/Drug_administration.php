@@ -51,6 +51,10 @@ class Drug_administration extends Model {
         return $this->memo;
     }
 
+    public function get_interval() {
+        // todo : calculating interval to adapt badge for each administration
+    }
+
     public static function get_by_id(mixed $id): Drug_administration|false {
         $drug_administration = false;
         $stmt = self::execute("SELECT * FROM drug_administrations WHERE id = :id", ["id" => $id]);
