@@ -51,8 +51,17 @@ class Drug_administration extends Model {
         return $this->memo;
     }
 
-    public function get_interval() {
-        // todo : calculating interval to adapt badge for each administration
+    private function get_interval_in_hours() : float { // casting the result to int would return an imprecise interval
+        $app_now = AppTime::get_current_datetime();
+        return (strtotime($app_now) - strtotime($this->get_administered_at())) / Configuration::get("seconds_in_an_hour");
+    }
+
+    public function in_late_grace_hours() : bool {
+        return $this->get_interval_in_hours() > 0 && $this->get_interval_in_hours() <= Configuration::get("late_grace_hours");
+    }
+
+    public function beyond_late_grace_hours() : bool {
+        return $this->get_interval_in_hours() > Configuration::get("late_grace_hours");
     }
 
     public static function get_by_id(mixed $id): Drug_administration|false {

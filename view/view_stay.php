@@ -28,6 +28,13 @@ $app_now_hour = explode(" ",$app_now)[1];
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"> <!-- implementing icons from bootstrap-->
     <link rel="stylesheet" href="css/stay.css">
 </head>
+
+<!--
+what's left:
+    a) delete bed when hospitalization ends
+    b) persist if form valid (with PRG), else redirection towards administration/encode with error message 
+-->
+
 <body>
     <div class="container py-4">
 
@@ -226,7 +233,11 @@ $app_now_hour = explode(" ",$app_now)[1];
                         <tr>
                             <td> 
                                 <?= $drug_administration->get_administered_at()?> 
-                            <!-- todo: calculating interval and showing badge accordingly-->
+                                <?php if ($drug_administration->in_late_grace_hours()): ?>
+                                    <span class="badge text-bg-warning"> due </span>
+                                <?php elseif ($drug_administration->beyond_late_grace_hours()) : ?>
+                                    <span class="badge text-bg-danger"> late </span>
+                                <?php endif; ?>
                             </td>
                             <td> <?= $drug_administration->get_drug()->get_active_ingredient()?> </td>
                             <td> <?= $drug_administration->get_drug()->get_dose_per_administration()?> </td>
