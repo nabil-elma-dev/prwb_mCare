@@ -67,7 +67,7 @@ $app_now_hour = explode(" ",$app_now)[1];
                             <h4 class="d-inline"><?= e($patient->get_last_name()) ?></h4>
                             <h4 class="d-inline"><?= e($patient->get_first_name()) ?></h4>
                             <?php if ($stay->actual_discharge_date_set() || $stay->it_is_in_the_past()) : ?>
-                                    <span class="badge rounded-pill text-bg-secondary pt-2"> Discharged on <?= e($stay->get_discharge_date()) ?> </span>
+                                <span class="badge rounded-pill text-bg-secondary pt-2"> Discharged on <?= e($stay->get_discharge_date()) ?> </span>
                             <?php elseif ($stay->current_date_in_range()) : ?>
                                 <span class="badge rounded-pill bg-success pt-2"> Current </span>
                             <?php elseif ($stay->it_is_tomorrow()) : ?>
@@ -250,7 +250,41 @@ $app_now_hour = explode(" ",$app_now)[1];
         <!-- Section 4: realized administrations --> 
         <section class="administered">
             <h5 class="mt-3">Realized administrations</h5> 
+            <?php if (count($realized_administrations) > 0) : ?>
             <small>showing the 5 most recent out of <?= count($realized_administrations) ?> </small>
+            <table class="table table-striped align-top">
+                <thead>
+                    <tr>
+                        <th class="fw-bold"> When </th>
+                        <th class="fw-bold"> Drug </th>
+                        <th class="fw-bold"> Qty </th>
+                        <th class="fw-bold"> By </th>
+                        <th class="fw-bold"> Memo </th>
+                    </tr> 
+                </thead>
+
+                <tbody>
+                        <?php for ($i = 0; $i < 5; ++$i) : ?>
+                        <tr>
+                            <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_administered_at() : "" ?> </td>
+                            <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_drug()->get_active_ingredient() : "" ?> </td>
+                            <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_quantity() : "" ?> </td>
+                            <td> 
+                                <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_employee()->get_id() : "" ?> 
+                                <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_employee()->get_first_name() : "" ?> 
+                                <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_employee()->get_last_name() : "" ?>
+                            </td>
+                            <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_memo() : "" ?> </td>
+                        </tr>
+                        <?php endfor; ?>
+                </tbody>
+            </table>
+            <?php if (count($realized_administrations) > 5) : ?>
+                <a href="" class="btn btn-sm btn-outline-secondary"> Show all </a>  
+            <?php endif ?>     
+            <?php else : ?>
+                <p> None yet. </p>
+            <?php endif ?>
         </section>
     </div>    
 </body>

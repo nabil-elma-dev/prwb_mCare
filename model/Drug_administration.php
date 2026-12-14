@@ -69,7 +69,7 @@ class Drug_administration extends Model {
             $row["administered_at"],
             $row["prescription_id"] !== null ? Prescription::get_by_id($row["prescription_id"]) : null,
             $row["memo"] ?? null,
-            (int) $row["quantity"] = 0,
+            (int) $row["quantity"],
         );
     }  
 }
