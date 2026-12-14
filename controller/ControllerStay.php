@@ -41,6 +41,9 @@ class ControllerStay extends Controller {
         // get next 4 drug administrations
         $next_drug_administrations = $stay->get_next_four_drug_administrations();
 
+        // get realized administrations
+        $realized_administrations = $stay->get_realized_administrations();
+
         // build view
         (new View("stay"))->show([ "patient" => $patient, 
                                     "stay" => $stay, 
@@ -48,7 +51,8 @@ class ControllerStay extends Controller {
                                     "room" => $room,
                                     "user" => $employee,
                                     "prescriptions" => $prescriptions,
-                                    "next_drug_administrations" => $next_drug_administrations ]);
+                                    "next_drug_administrations" => $next_drug_administrations,
+                                    "realized_administrations" => $realized_administrations]);
     }
 
     public function realized(): void {}

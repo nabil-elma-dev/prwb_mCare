@@ -90,14 +90,32 @@ class Stay extends Model {
         return (int) round((strtotime($this->admission_date) - strtotime($current_date)) / 86400) === 1;
     }
 
+    public function get_realized_administrations(): array {
+        $realized_administrations = [];
+        $stmt = self::execute(" SELECT d_a.id
+                                FROM drug_administrations d_a
+                                    JOIN prescriptions p ON d_a.prescription_id = p.id 
+                                WHERE p.stay_id = :stay_id
+                                    AND d_a.employee_id IS NOT NULL", ["stay_id" => $this->id,]);
+        $records = $stmt->fetchAll();
+
+        foreach ($records as $row) {
+            $realized_administrations[] = Drug_administration::get_by_id($row["id"]); 
+            /*
+            * A static method is called to build Drug_administration objects
+            * because no foreign key referencing drug_administrations.id exists.
+            */        
+        }
+        return $realized_administrations;
+    }
+
     public function get_next_four_drug_administrations(): array {
         $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
         $due_administrations = [];
         $stmt = self::execute(" SELECT d_a.id
                                 FROM drug_administrations d_a
                                     JOIN prescriptions p ON d_a.prescription_id = p.id 
-                                    JOIN stays s ON s.id = p.stay_id
-                                WHERE s.id = :stay_id
+                                WHERE p.stay_id = :stay_id
                                     AND d_a.employee_id IS NULL 
                                     AND date(d_a.administered_at) >= :current_date
                                 ORDER BY d_a.administered_at, d_a.drug_id 

@@ -8,6 +8,7 @@
  * @var Room $room
  * @var array $prescriptions
  * @var array $next_drug_administrations
+ * @var array $realized_administrations
  */
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
@@ -227,15 +228,29 @@ $app_now_hour = explode(" ",$app_now)[1];
                             <td> <?= $drug_administration->get_drug()->get_active_ingredient()?> </td>
                             <td> <?= $drug_administration->get_drug()->get_dose_per_administration()?> </td>
                             <?php if ($user->is_nurse()): ?>
-                                <td> <!-- todo: form encoding administration --> </td>
+                                <td> 
+                                    <!--TODO: implement form's behaviour -->
+                                    <form action="stay/index/<?= $stay->get_id(); ?>" method="">
+                                        <input type="text" placeholder="qty">
+                                        <input type="text" placeholder="required if qty < dose">
+                                        <input type="submit" value="Save" class="btn btn-sm btn-outline">
+                                    </form> 
+                                </td>
                             <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
+                </table>
             
             <?php else : ?>
                 <p> No upcoming administration. </p>
             <?php endif; ?>
-        
+
+        </section>
+
+        <!-- Section 4: realized administrations --> 
+        <section class="administered">
+            <h5 class="mt-3">Realized administrations</h5> 
+            <small>showing the 5 most recent out of <?= count($realized_administrations) ?> </small>
         </section>
     </div>    
 </body>
