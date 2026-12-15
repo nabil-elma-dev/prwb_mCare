@@ -230,7 +230,17 @@ what's left:
 
                     <!-- administration's data -->
                     <?php foreach ($next_drug_administrations as $drug_administration):  ?>
-                        <tr>
+                        <?php 
+                            $name_class;
+                            if ($drug_administration->in_late_grace_hours()) {
+                                $name_class = "table-warning";
+                            } elseif ($drug_administration->beyond_late_grace_hours()) {
+                                $name_class = "table-danger";
+                            } else {
+                                $name_class = "to_take_later";
+                            }
+                        ?>
+                        <tr class="<?= $name_class ?>" >
                             <td> 
                                 <?= $drug_administration->get_administered_at()?> 
                                 <?php if ($drug_administration->in_late_grace_hours()): ?>
@@ -241,7 +251,7 @@ what's left:
                             </td>
                             <td> <?= $drug_administration->get_drug()->get_active_ingredient()?> </td>
                             <td> <?= $drug_administration->get_drug()->get_dose_per_administration()?> </td>
-                            <?php if ($user->is_nurse()): ?>
+                            <?php if ($user->is_nurse() && !$drug_administration->administration_for_later()): ?>
                                 <td> 
                                     <!--TODO: implement form's behaviour -->
                                     <form action="stay/index/<?= $stay->get_id(); ?>" method="post">
@@ -263,6 +273,8 @@ what's left:
                                         </table>
                                     </form> 
                                 </td>
+                            <?php else: ?>
+                                <td>Later</td>
                             <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>

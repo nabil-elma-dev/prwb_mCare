@@ -64,6 +64,10 @@ class Drug_administration extends Model {
         return $this->get_interval_in_hours() > Configuration::get("late_grace_hours");
     }
 
+    public function administration_for_later() : bool {
+        return $this->get_interval_in_hours() < 0;
+    }
+
     public static function get_by_id(mixed $id): Drug_administration|false {
         $drug_administration = false;
         $stmt = self::execute("SELECT * FROM drug_administrations WHERE id = :id", ["id" => $id]);

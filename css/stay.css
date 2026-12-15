@@ -1,8 +1,3 @@
-.patient-icon {
-  font-size: 100px;
-  color: rgba(49, 49, 235, 0.5);
-}
-
 .first_row_patient {
   margin-bottom: 10px;
 }
@@ -16,16 +11,6 @@
   color: black;
   background-color: rgb(205, 249, 249);
   border-radius: 10px;
-}
-
-.prescription_info {
-  background-color: rgb(236, 233, 233);
-  border-radius: 5px;
-  padding-left: -5px;
-}
-
-.drugs_column {
-  margin-left: -15px;
 }
 
 small {
