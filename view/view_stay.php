@@ -31,7 +31,6 @@ $app_now_hour = explode(" ",$app_now)[1];
 
 <!--
 what's left:
-    a) delete bed when hospitalization ends
     b) persist if form valid (with PRG), else redirection towards administration/encode with error message 
 -->
 
@@ -114,7 +113,7 @@ what's left:
                     <!-- Fourth row : room + bed + buttons according to employee.role  -->
                     <div class="row row_patient">
                         <span>
-                            <?php if ($bed !== null && $room !== false && !$stay->ended_yesterday()) : ?>
+                            <?php if ($bed !== null && $room !== false) : ?>
                                 <span> bed: room <?= $room->get_number() ?> / position <?= $bed->get_position() ?> </span>                       
                             <?php else : ?> 
                                 <span> bed: unassigned </span>                     

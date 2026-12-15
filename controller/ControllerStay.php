@@ -13,23 +13,23 @@ class ControllerStay extends Controller {
         // get employee object 
         $user_in_session_id = $this->get_user_id_or_redirect();
         $employee = Employee::get_by_id($user_in_session_id);
-        
         // get stay object
         $stay_id = $_GET["param1"] ?? "";
         $stay = Stay::get_by_id($stay_id);
 
-        // updating bed_id at null if hospitalization ended yesterday
-        if ($stay->ended_yesterday()) {
-            $stay->vacate_bed_after_discharge();
-        }
-
         $service = $stay !== false ? $stay->get_service() : false; // mandatory check, otherwise member method on boolean would trigger an error
-
+        
         // Redirect if the stay does not exist or if the employee does not provide the service associated with it        
         if ($stay === false 
-        || !$employee->provides_service($service->get_id())) 
+            || !$employee->provides_service($service->get_id())) 
         {
             $this->redirect("patient", "index"); // n.b.: my_patient view has not been implemented yet  
+        }
+
+        // updating bed_id at null if hospitalization ended yesterday
+        if ($stay->get_bed() !== null && $stay->it_is_in_the_past()) {
+            $stay->vacate_bed_after_discharge();
+            $this->redirect("stay", "index", $stay_id);
         }
 
         // get patient object
