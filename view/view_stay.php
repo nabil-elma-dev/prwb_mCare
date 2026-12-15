@@ -73,7 +73,7 @@ what's left:
                         <span>
                             <h4 class="d-inline"><?= e($patient->get_last_name()) ?></h4>
                             <h4 class="d-inline"><?= e($patient->get_first_name()) ?></h4>
-                            <?php if ($stay->actual_discharge_date_set() || $stay->it_is_in_the_past()) : ?>
+                            <?php if ($stay->it_is_in_the_past()) : ?>
                                 <span class="badge rounded-pill text-bg-secondary pt-2"> Discharged on <?= e($stay->get_discharge_date()) ?> </span>
                             <?php elseif ($stay->current_date_in_range()) : ?>
                                 <span class="badge rounded-pill bg-success pt-2"> Current </span>
@@ -137,10 +137,13 @@ what's left:
 
         <!-- Section 2 : prescription(s) info -->        
         <section class="prescription">
-
-            <h5 class="mt-3">Active prescriptions</h5> 
-            
-            <?php if ($stay->exist_prescriptions()) : ?>   
+            <div class="d-flex mt-3">
+                <h5>Active prescriptions</h5> 
+                <?php if ($user->is_physician()): ?>
+                    <a href="" class="btn btn-sm btn-primary mx-3 mb-3">Add prescription</a>
+                <?php endif; ?>
+                <?php if ($stay->exist_prescriptions()) : ?>   
+            </div>
             
                 <table class="table table-striped align-top">
                     
@@ -273,7 +276,7 @@ what's left:
                                         </table>
                                     </form> 
                                 </td>
-                            <?php else: ?>
+                            <?php elseif ($user->is_nurse()): ?>
                                 <td>Later</td>
                             <?php endif; ?>
                         </tr>
