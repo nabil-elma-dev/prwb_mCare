@@ -114,7 +114,7 @@ what's left:
                     <!-- Fourth row : room + bed + buttons according to employee.role  -->
                     <div class="row row_patient">
                         <span>
-                            <?php if ($bed !== false && $room !== false) : ?>
+                            <?php if ($bed !== null && $room !== false && !$stay->ended_yesterday()) : ?>
                                 <span> bed: room <?= $room->get_number() ?> / position <?= $bed->get_position() ?> </span>                       
                             <?php else : ?> 
                                 <span> bed: unassigned </span>                     
@@ -139,52 +139,52 @@ what's left:
         <section class="prescription">
             <div class="d-flex mt-3">
                 <h5>Active prescriptions</h5> 
-                <?php if ($user->is_physician()): ?>
+                <?php if ($user->is_physician() && !$stay->it_is_in_the_past()): ?>
                     <a href="" class="btn btn-sm btn-primary mx-3 mb-3">Add prescription</a>
                 <?php endif; ?>
                 <?php if ($stay->exist_prescriptions()) : ?>   
             </div>
             
-                <table class="table table-striped align-top">
+            <table class="table table-striped align-top">
                     
-                    <!--prescription's head-->
-                    <thead>
-                        <tr>
-                            <th class="fw-bold"> ID </th>
-                            <th class="fw-bold"> Start </th>
-                            <th class="fw-bold"> Physician </th>
-                            <th class="fw-bold"> Drugs </th>
-                        </tr>           
-                    </thead>
+                <!--prescription's head-->
+                <thead>
+                    <tr>
+                        <th class="fw-bold"> ID </th>
+                        <th class="fw-bold"> Start </th>
+                        <th class="fw-bold"> Physician </th>
+                        <th class="fw-bold"> Drugs </th>
+                    </tr>           
+                </thead>
 
-                    <!-- prescription's data -->
-                    <tbody>
-                        <?php foreach ($prescriptions as $prescription) : ?>
-                        <tr>
-                                <td> <?= $prescription->get_id() ?> </td>
-                                <td> <?= $prescription->get_start_date() ?> </td>
-                                <td>
-                                    <?php $physician = $prescription->get_physician(); ?>
-                                    <?= $physician->get_id() ?>
-                                    <?= $physician->get_first_name() ?>
-                                    <?= $physician->get_last_name() ?>
-                                </td>
+                <!-- prescription's data -->
+                <tbody>
+                    <?php foreach ($prescriptions as $prescription) : ?>
+                    <tr>
+                            <td> <?= $prescription->get_id() ?> </td>
+                            <td> <?= $prescription->get_start_date() ?> </td>
+                            <td>
+                                <?php $physician = $prescription->get_physician(); ?>
+                                <?= $physician->get_id() ?>
+                                <?= $physician->get_first_name() ?>
+                                <?= $physician->get_last_name() ?>
+                            </td>
 
-                                <td>
-                                    <?php $drug_prescriptions = $prescription->get_drug_prescriptions(); ?>
-                                    <ul class="ps-3 mb-0">
-                                        <?php foreach ($drug_prescriptions as $drug_prescription) :?>
+                            <td>
+                                <?php $drug_prescriptions = $prescription->get_drug_prescriptions(); ?>
+                                <ul class="ps-3 mb-0">
+                                    <?php foreach ($drug_prescriptions as $drug_prescription) :?>
                                         <?php $drug = $drug_prescription->get_drug(); ?>
-                                            <li>                                            
-                                                <?= $drug->get_active_ingredient() ?>
-                                                <?= $drug->get_dose_per_administration() ?>
-                                                <i class="bi bi-dash-lg"></i>
-                                                <?= $drug->get_times_per_day() ?>x/day
-                                                <i class="bi bi-arrow-right-short"></i>
-                                                <?= $drug_prescription->get_end_date() ?>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
+                                        <li>                                            
+                                            <?= $drug->get_active_ingredient() ?>
+                                            <?= $drug->get_dose_per_administration() ?>
+                                            <i class="bi bi-dash-lg"></i>
+                                            <?= $drug->get_times_per_day() ?>x/day
+                                            <i class="bi bi-arrow-right-short"></i>
+                                            <?= $drug_prescription->get_end_date() ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
                                     <?php if ($prescription->any_drug_already_administered_once()) : ?>
                                         <p class="text-muted mb-0">    
                                             <small>
@@ -192,7 +192,7 @@ what's left:
                                             </small>
                                         </p>
                                     <?php endif; ?>
-                                </td> 
+                            </td> 
                                 <?php if ($user->is_physician() && !$prescription->any_drug_already_administered_once()) : ?>
                                     <td>
                                         <a href="" class="btn btn-sm btn-outline-danger mt-2">

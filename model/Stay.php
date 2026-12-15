@@ -59,55 +59,13 @@ class Stay extends Model {
         return $this->bed;
     }
 
+    public function get_room(): Room | false {
+        $room = $this->bed !== null ? $this->bed->get_room() : null;
+        return $room !== null ? $room: false;
+    }
+
     public function bed_assigned(): bool {
         return $this->bed !== null;
-    }
-
-    public function current_date_in_range(): bool {
-        /*
-            The initial version calculated $current_date as follows:
-
-                $app_now = AppTime::get_current_datetime();
-                $current_date = explode(" ", $app_now)[0];
-
-
-            However, I tried to find another way to achieve the same result.
-            I discovered the PHP date() function but initially didn't use strtotime(), which resulted in unexpected behaviour.
-
-            After asking ChatGPT why the new version wasn't working, I learned about strtotime(), which converts a date/time string into a Unix timestamp.
-            After running a few tests, I confirmed that the behaviour of open_stay view is the same as in the initial version using explode().
-
-            If any issues arise in the future, I will revert to the original explode() implementation in this method, 
-            as well as in "it_is_tomorrow" and "it_is_in_the_past".
-        */ 
-        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
-        return $current_date >= $this->admission_date && $current_date <= $this->get_discharge_date();
-    }
-
-    // source: https://notesontech.com/php-calculate-days-between-dates/
-    public function it_is_tomorrow(): bool {
-        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
-        return (int) round((strtotime($this->admission_date) - strtotime($current_date)) / 86400) === 1;
-    }
-
-    public function get_realized_administrations(): array {
-        $realized_administrations = [];
-        $stmt = self::execute(" SELECT d_a.id
-                                FROM drug_administrations d_a
-                                    JOIN prescriptions p ON d_a.prescription_id = p.id 
-                                WHERE p.stay_id = :stay_id
-                                    AND d_a.employee_id IS NOT NULL
-                                ORDER BY d_a.administered_at DESC", ["stay_id" => $this->id,]);
-        $records = $stmt->fetchAll();
-
-        foreach ($records as $row) {
-            $realized_administrations[] = Drug_administration::get_by_id($row["id"]); 
-            /*
-            * A static method is called to build Drug_administration objects
-            * because no foreign key referencing drug_administrations.id exists.
-            */        
-        }
-        return $realized_administrations;
     }
 
     public function get_next_four_drug_administrations(): array {
@@ -137,9 +95,61 @@ class Stay extends Model {
         return $due_administrations;
     }
 
+    public function get_realized_administrations(): array {
+        $realized_administrations = [];
+        $stmt = self::execute(" SELECT d_a.id
+                                FROM drug_administrations d_a
+                                    JOIN prescriptions p ON d_a.prescription_id = p.id 
+                                WHERE p.stay_id = :stay_id
+                                    AND d_a.employee_id IS NOT NULL
+                                ORDER BY d_a.administered_at DESC", ["stay_id" => $this->id,]);
+        $records = $stmt->fetchAll();
+
+        foreach ($records as $row) {
+            $realized_administrations[] = Drug_administration::get_by_id($row["id"]); 
+            /*
+            * A static method is called to build Drug_administration objects
+            * because no foreign key referencing drug_administrations.id exists.
+            */        
+        }
+        return $realized_administrations;
+    }
+
+    public function current_date_in_range(): bool {
+        /*
+            The initial version calculated $current_date as follows:
+
+                $app_now = AppTime::get_current_datetime();
+                $current_date = explode(" ", $app_now)[0];
+
+
+            However, I tried to find another way to achieve the same result.
+            I discovered the PHP date() function but initially didn't use strtotime(), which resulted in unexpected behaviour.
+
+            After asking ChatGPT why the new version wasn't working, I learned about strtotime(), which converts a date/time string into a Unix timestamp.
+            After running a few tests, I confirmed that the behaviour of open_stay view is the same as in the initial version using explode().
+
+            If any issues arise in the future, I will revert to the original explode() implementation in this method, 
+            as well as in "it_is_tomorrow" and "it_is_in_the_past".
+        */ 
+        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
+        return $current_date >= $this->admission_date && $current_date <= $this->get_discharge_date();
+    }
+
+    // source: https://notesontech.com/php-calculate-days-between-dates/
+    public function it_is_tomorrow(): bool {
+        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
+        return (int) round((strtotime($this->admission_date) - strtotime($current_date)) / 86400) === 1;
+    }
+
     public function it_is_in_the_past(): bool {
         $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime())); 
         return $current_date > ($this->get_discharge_date());
+    }
+
+    public function ended_yesterday(): bool {
+        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
+        return (int) round((strtotime($current_date) - strtotime($this->get_discharge_date())) / 86400) === 1;
     }
 
     public function get_prescriptions(): array {
@@ -150,14 +160,9 @@ class Stay extends Model {
         return count($this->get_prescriptions()) > 0; 
     }
 
-    public function get_room(): Room | false {
-
-        $room = $this->bed !== null ? $this->bed->get_room() : null;
-        return $room !== null ? $room: false;
-    }
 
     public function vacate_bed_after_discharge(): void {
-
+            self::execute("UPDATE stays SET bed_id = NULL where id = :stay_id", ["stay_id" => $this->id]);
     }
 
     // made static because this operation does not involve a specific "stay" object

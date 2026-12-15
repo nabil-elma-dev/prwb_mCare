@@ -17,6 +17,12 @@ class ControllerStay extends Controller {
         // get stay object
         $stay_id = $_GET["param1"] ?? "";
         $stay = Stay::get_by_id($stay_id);
+
+        // updating bed_id at null if hospitalization ended yesterday
+        if ($stay->ended_yesterday()) {
+            $stay->vacate_bed_after_discharge();
+        }
+
         $service = $stay !== false ? $stay->get_service() : false; // mandatory check, otherwise member method on boolean would trigger an error
 
         // Redirect if the stay does not exist or if the employee does not provide the service associated with it        
