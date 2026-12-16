@@ -75,10 +75,16 @@
                             <label>
                                 <?= e($drug->get_active_ingredient()) ?>
                                 <span class="badge text-bg-secondary">
-                                    <?= $drug->get_times_per_day() ?>×/day</span>
+                                    <?= $drug->get_times_per_day() ?>x/day</span>
                             </label>
                         </div>
                     <?php endforeach; ?>
+
+                    <!------ DRug errors----------->
+                    <?php foreach ($errors["drugs"] ?? [] as $error) : ?>
+                         <div><?= e($error) ?></div>
+                    <?php endforeach; ?>
+
                 </div>
 
                 <button type="submit" class="btn btn-primary">Create prescription</button>

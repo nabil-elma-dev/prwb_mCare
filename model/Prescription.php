@@ -97,7 +97,7 @@ class Prescription extends Model {
         return $formt_de_date_attendu !== false && $formt_de_date_attendu->format("Y-m-d") === $date;
     }
 
-    public function validate(Stay $stay, string $end_date, array $drugs_ids): array {
+    public function validate(Stay $stay, string $end_date, array $drug_ids): array {
         $errors = [];
 
         // verif format et si vide
@@ -133,13 +133,13 @@ class Prescription extends Model {
         $date_ok = empty($errors);
 
         // validation drugs
-        if(count($drugs_ids )==0) {
+        if(count($drug_ids )==0) {
             $errors["drugs"][] = "Select at leat oone drug";
         }
 
         //verif alergie et chevauchement
          $patient = $stay->get_patient();
-        foreach ($drugs_ids as $drugs_id) {
+        foreach ($drug_ids as $drugs_id) {
             $drug_objet = Drug::get_by_id($drugs_id);
 
             if ($drug_objet->is_allergenic() && $patient->is_allergic()){
@@ -154,7 +154,25 @@ class Prescription extends Model {
         return $errors;
     }
 
-    public function drug_overlap( int $stay, int $drugs_id, string $start_date, string $end_date  ): bool {
-        return false;
+    public function drug_overlap( int $stay_id, int $drugs_id, string $start_date, string $end_date  ): bool {
+        // Select *
+        // FROM  drug presc  et presc JOIN
+        //where   ->compare variable
+        $query = self::execute("SELECT *
+                        FROM prescriptions
+                        join drug_prescriptions     
+                        on prescriptions.id = drug_prescriptions.prescription_id
+                        WHERE stay_id =:stay_id
+                        AND drug_id = :drugs_id
+                        AND start_date <= :end_date
+                        AND end_date >= :start_date",
+        ["stay_id" => $stay_id, "drugs_id" => $drugs_id, "start_date" => $start_date, "end_date" => $end_date]
+        );
+
+        $nb_lignes = $query->rowCount();
+
+
+
+        return  $nb_lignes > 0 ;
     }
 }
