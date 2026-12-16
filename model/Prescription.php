@@ -195,4 +195,30 @@ class Prescription extends Model {
 
         return  $nb_lignes > 0 ;
     }
+
+    public function persist(): void {
+        //Insert into presc
+        //Values -> start, stay, phys
+
+        self::execute("INSERT INTO prescriptions(stay_id,physician_id,start_date) 
+                VALUES(:stay_id,:physician_id,:start_date)",
+            ["stay_id" => $this->stay_id,"physician_id" => $this->physician_id,"start_date" => $this->start_date]
+        );
+
+
+        // Aussi ecrire dans la table drug prescr
+        //insert insto drug pres
+        // Value -> drug id , pres_id , end
+
+            //recup l'id fraichement creé
+            $this->id = self::last_insert_id();
+
+            foreach($this->drugs as $drug){
+            self::execute("INSERT INTO drug_prescriptions(drug_id, prescription_id, end_date )
+            VALUES(:drug_id,:prescription_id,:end_date)",
+                ["drug_id" => $drug->get_id(), "prescription_id" => $this->id, "end_date" => $this->end_date]
+            );
+        }
+
+    }
 }

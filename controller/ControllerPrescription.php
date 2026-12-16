@@ -81,7 +81,8 @@ public function index(): void {
 
             //test
             if ( empty($errors) && !empty($selected_drugs_ids) ) {
-                print_r( "Forumalaire passe");
+                $prescription ->persist();
+                $this->redirect("stay", "index", (string) $stay->get_id());
             }else{
 
                 echo"Nope pas passe";
@@ -95,7 +96,7 @@ public function index(): void {
             }
 
         }else {
-            // submit pas bon ---> on reecrit les valeur par defaut du input
+            // submit pas bon ---> on reecrit les valeur  du input
             $today = date("Y-m-d", strtotime($app_now));
             $start_date = max($today, $stay->get_admission_date());
             $end_date = $stay->get_planned_discharge_date() ;
