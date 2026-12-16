@@ -55,16 +55,29 @@ public function index(): void {
             if (!is_array($drugs_user_select)) {
                 $drugs_user_select = [];
             }
-
+            //recup tout les id
             foreach ($drugs_user_select as $raw_id) {
                 $id = (int) $raw_id;
                 if (!in_array($id, $selected_drugs_ids, true))
                     $selected_drugs_ids[] = $id;
             }
+            // recup tout les objets coché
+            $selected_drugs = [];
+            foreach ($drugs_all as $drug) {
+                if(in_array($drug->get_id(), $selected_drugs_ids, true)){
+                    $selected_drugs [] = $drug;
+                }
+
+            }
 
 
             $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $start_date);
-            $errors  = $prescription ->validate($stay, $end_date, $selected_drugs_ids);
+            $prescription ->set_end_date($end_date);
+            $prescription ->set_drugs($selected_drugs);
+            $prescription ->set_drug_ids($selected_drugs_ids);
+            $errors  = $prescription ->validate();
+
+
 
             //test
             if ( empty($errors) && !empty($selected_drugs_ids) ) {

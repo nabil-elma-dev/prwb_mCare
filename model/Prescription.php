@@ -3,7 +3,8 @@ declare(strict_types=1);
 require_once "framework/Model.php";
 require_once "utils/AppTime.php";
 require_once "Drug_prescription.php";
-
+require_once "model/Stay.php";
+require_once "model/Drug.php";
 class Prescription extends Model {
     public function __construct(
         private ?int $id,
@@ -11,7 +12,11 @@ class Prescription extends Model {
         private int $physician_id,
         private string $start_date,
         private ?int $nurse_id = null,
-        private ?bool $is_validated = null
+        private ?bool $is_validated = null,
+        private array $drug_ids =[],
+        private array $drugs = [],
+        private string $end_date = ""
+
     ) {
     }
 
@@ -91,14 +96,27 @@ class Prescription extends Model {
             $row["is_validated"] ?? null
         );
     }
+    public function set_end_date(string $end_date): void{
+                $this->end_date = $end_date;
+    }
 
+    public function set_drug_ids(array $drug_ids): void{
+        $this -> drug_ids = $drug_ids;
+    }
+    public function set_drugs(array $drugs): void {
+        $this->drugs = $drugs;
+    }
+    public function get_stay_object(): Stay | false {
+        return Stay::get_by_id($this->stay_id);
+    }
     private static function is_valide_date_format(string $date): bool {
         $formt_de_date_attendu = DateTime::createFromFormat("Y-m-d", $date);
         return $formt_de_date_attendu !== false && $formt_de_date_attendu->format("Y-m-d") === $date;
     }
 
-    public function validate(Stay $stay, string $end_date, array $drug_ids): array {
+    public function validate(): array {
         $errors = [];
+        $stay = $this->get_stay_object();
 
         // verif format et si vide
         if($this->start_date === "") {
@@ -108,10 +126,11 @@ class Prescription extends Model {
             $errors["start_date"][] = "start date is not valid";
         }
 
-        if( $end_date === ""){
+        if( $this->end_date === ""){
             $errors["end_date"][] = "End date is required";
 
-        }elseif (!self::is_valide_date_format($end_date)) {
+
+        }elseif (!self::is_valide_date_format($this->end_date)) {
            $errors["end_date"][] = "End date is not valid";
         }
 
@@ -123,8 +142,8 @@ class Prescription extends Model {
             if ($this->start_date < $stay->get_admission_date()) {
                 $errors["start_date"][] = "start date is not valid";
             }
-            if ($end_date > $stay->get_planned_discharge_date()
-                || $end_date < $this->start_date) {
+            if ($this->end_date > $stay->get_planned_discharge_date()
+                || $this->end_date < $this->start_date) {
 
                 $errors["end_date"][] =  "end date is not valid";
             }
@@ -133,20 +152,21 @@ class Prescription extends Model {
         $date_ok = empty($errors);
 
         // validation drugs
-        if(count($drug_ids )==0) {
+        if(count($this->drug_ids )==0) {
             $errors["drugs"][] = "Select at leat oone drug";
+        }elseif (count($this->drugs) !== count($this->drug_ids)) {
+            $errors["drugs"][] =  "Invalide";
         }
 
         //verif alergie et chevauchement
          $patient = $stay->get_patient();
-        foreach ($drug_ids as $drugs_id) {
-            $drug_objet = Drug::get_by_id($drugs_id);
+        foreach ($this->drugs as $drug) {
 
-            if ($drug_objet->is_allergenic() && $patient->is_allergic()){
-                $errors["drugs"][$drugs_id][] = "Cannot prescribe allergic drug to allergic patient";
+            if ($drug->is_allergenic() && $patient->is_allergic()){
+                $errors["drugs"][] = $drug->get_active_ingredient() . "Cannot prescribe allergic drug to allergic patient";
 
-            }elseif ($date_ok && self:: drug_overlap($stay->get_id(), $drugs_id, $this->start_date, $end_date)) {
-                $errors["drugs"][$drugs_id][] = "This drug is already prescribed for time period ";
+            }elseif ($date_ok && self:: drug_overlap($stay->get_id(), $drug->get_id(), $this->start_date, $this->end_date)) {
+                $errors["drugs"][] = $drug->get_active_ingredient(). "This drug is already prescribed for time period ";
             }
         }
 
@@ -154,7 +174,7 @@ class Prescription extends Model {
         return $errors;
     }
 
-    public function drug_overlap( int $stay_id, int $drugs_id, string $start_date, string $end_date  ): bool {
+    public function drug_overlap( int $stay_id, int $drug_id, string $start_date, string $end_date  ): bool {
         // Select *
         // FROM  drug presc  et presc JOIN
         //where   ->compare variable
@@ -163,10 +183,10 @@ class Prescription extends Model {
                         join drug_prescriptions     
                         on prescriptions.id = drug_prescriptions.prescription_id
                         WHERE stay_id =:stay_id
-                        AND drug_id = :drugs_id
+                        AND drug_id = :drug_id
                         AND start_date <= :end_date
                         AND end_date >= :start_date",
-        ["stay_id" => $stay_id, "drugs_id" => $drugs_id, "start_date" => $start_date, "end_date" => $end_date]
+        ["stay_id" => $stay_id, "drug_id" => $drug_id, "start_date" => $start_date, "end_date" => $end_date]
         );
 
         $nb_lignes = $query->rowCount();
