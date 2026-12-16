@@ -106,7 +106,7 @@ what's left:
                     <!-- Third row : admission and discharge date -->
                     <div class="row row_patient">
                         <span>
-                            admission <?= $stay->get_admission_date() ?>, planned discharge date <?= $stay->get_planned_discharge_date() ?>.
+                            admission <?= e($stay->get_admission_date()) ?>, planned discharge date <?= e($stay->get_planned_discharge_date()) ?>.
                         </span>
                     </div>
 
@@ -114,7 +114,7 @@ what's left:
                     <div class="row row_patient">
                         <span>
                             <?php if ($bed !== null && $room !== false) : ?>
-                                <span> bed: room <?= $room->get_number() ?> / position <?= $bed->get_position() ?> </span>                       
+                                <span> bed: room <?= e($room->get_number()) ?> / position <?= e($bed->get_position()) ?> </span>                       
                             <?php else : ?> 
                                 <span> bed: unassigned </span>                     
                             <?php endif ?>
@@ -160,13 +160,13 @@ what's left:
                 <tbody>
                     <?php foreach ($prescriptions as $prescription) : ?>
                     <tr>
-                            <td> <?= $prescription->get_id() ?> </td>
-                            <td> <?= $prescription->get_start_date() ?> </td>
+                            <td> <?= e($prescription->get_id()) ?> </td>
+                            <td> <?= e($prescription->get_start_date()) ?> </td>
                             <td>
                                 <?php $physician = $prescription->get_physician(); ?>
-                                <?= $physician->get_id() ?>
-                                <?= $physician->get_first_name() ?>
-                                <?= $physician->get_last_name() ?>
+                                <?= e($physician->get_id()) ?>
+                                <?= e($physician->get_first_name()) ?>
+                                <?= e($physician->get_last_name()) ?>
                             </td>
 
                             <td>
@@ -175,12 +175,12 @@ what's left:
                                     <?php foreach ($drug_prescriptions as $drug_prescription) :?>
                                         <?php $drug = $drug_prescription->get_drug(); ?>
                                         <li>                                            
-                                            <?= $drug->get_active_ingredient() ?>
-                                            <?= $drug->get_dose_per_administration() ?>
+                                            <?= e($drug->get_active_ingredient()) ?>
+                                            <?= e($drug->get_dose_per_administration()) ?>
                                             <i class="bi bi-dash-lg"></i>
-                                            <?= $drug->get_times_per_day() ?>x/day
+                                            <?= e($drug->get_times_per_day()) ?>x/day
                                             <i class="bi bi-arrow-right-short"></i>
-                                            <?= $drug_prescription->get_end_date() ?>
+                                            <?= e($drug_prescription->get_end_date()) ?>
                                         </li>
                                     <?php endforeach; ?>
                                 </ul>
@@ -244,19 +244,19 @@ what's left:
                         ?>
                         <tr class="<?= $name_class ?>" >
                             <td> 
-                                <?= $drug_administration->get_administered_at()?> 
+                                <?= e($drug_administration->get_administered_at()) ?> 
                                 <?php if ($drug_administration->in_late_grace_hours()): ?>
                                     <span class="badge text-bg-warning"> due </span>
                                 <?php elseif ($drug_administration->beyond_late_grace_hours()) : ?>
                                     <span class="badge text-bg-danger"> late </span>
                                 <?php endif; ?>
                             </td>
-                            <td> <?= $drug_administration->get_drug()->get_active_ingredient()?> </td>
-                            <td> <?= $drug_administration->get_drug()->get_dose_per_administration()?> </td>
+                            <td> <?= e($drug_administration->get_drug()->get_active_ingredient())?> </td>
+                            <td> <?= e($drug_administration->get_drug()->get_dose_per_administration()) ?> </td>
                             <?php if ($user->is_nurse() && !$drug_administration->administration_for_later()): ?>
                                 <td> 
                                     <!--TODO: implement form's behaviour -->
-                                    <form action="stay/index/<?= $stay->get_id(); ?>" method="post">
+                                    <form action="administration/encode/<?= e($stay->get_id()); ?>/<?= e($drug_administration->get_id()) ?>" method="post">
                                         <table>
                                             <thead>
                                                 <tr>
@@ -267,8 +267,8 @@ what's left:
 
                                             <tbody>
                                                 <tr>
-                                                    <td> <input type="text" id="qty" size=<?= Configuration::get("qty_administered_txtfield_size") ?>> </td>
-                                                    <td> <input type="text" id="memo" placeholder="required if qty < dose"> </td>
+                                                    <td> <input type="text" name="qty" size=<?= Configuration::get("qty_administered_txtfield_size") ?>> </td>
+                                                    <td> <input type="text" name="memo" placeholder="required if qty < dose"> </td>
                                                     <td> <input type="submit" value="Save" class="btn btn-sm btn-primary"> </td>
                                                 </tr>
                                             </tbody>
@@ -313,15 +313,15 @@ what's left:
                     <tbody>
                             <?php for ($i = 0; $i < Configuration::get("realized_preview_limit"); ++$i) : ?>
                             <tr>
-                                <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_administered_at() : "" ?> </td>
-                                <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_drug()->get_active_ingredient() : "" ?> </td>
-                                <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_quantity() : "" ?> </td>
+                                <td> <?= $i < count($realized_administrations) ? e($realized_administrations[$i]->get_administered_at()) : "" ?> </td>
+                                <td> <?= $i < count($realized_administrations) ? e($realized_administrations[$i]->get_drug()->get_active_ingredient()) : "" ?> </td>
+                                <td> <?= $i < count($realized_administrations) ? e($realized_administrations[$i]->get_quantity()) : "" ?> </td>
                                 <td> 
-                                    <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_employee()->get_id() : "" ?> 
-                                    <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_employee()->get_first_name() : "" ?> 
-                                    <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_employee()->get_last_name() : "" ?>
+                                    <?= $i < count($realized_administrations) ? e($realized_administrations[$i]->get_employee()->get_id()) : "" ?> 
+                                    <?= $i < count($realized_administrations) ? e($realized_administrations[$i]->get_employee()->get_first_name()) : "" ?> 
+                                    <?= $i < count($realized_administrations) ? e($realized_administrations[$i]->get_employee()->get_last_name()) : "" ?>
                                 </td>
-                                <td> <?= $i < count($realized_administrations) ? $realized_administrations[$i]->get_memo() : "" ?> </td>
+                                <td> <?= $i < count($realized_administrations) ? e($realized_administrations[$i]->get_memo()) : "" ?> </td>
                             </tr>
                             <?php endfor; ?>
                     </tbody>
