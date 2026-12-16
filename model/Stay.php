@@ -98,6 +98,44 @@ class Stay extends Model{
         return $bed !== false ? $bed->get_room() : false;
     }
 
+    public function get_first_pending_time(): ?string {
+        $today_time = AppTime::get_current_datetime();
+        $today = explode(" ", $today_time)[0];
+
+        $stmt = self::execute("SELECT min(administered_at) FROM drug_administrations da JOIN prescriptions p ON p.id = da.prescription_id WHERE p.stay_id = :stay_id AND DATE(da.administered_at) = DATE(:today) AND da.employee_id IS NULL", ["stay_id" => $this->get_id(), "today" => $today]);
+
+        return $stmt->fetchColumn();
+    }
+
+    // Adapted from Drug_administrations::beyond_late_grace_hours() (EL MAHFOUDI Nabil)
+    public function has_late_medication(): bool {
+        $time = $this->get_first_pending_time();
+
+        if ($time !== null){
+            $gap = (strtotime(AppTime::get_current_datetime()) - strtotime($time)) / Configuration::get("seconds_in_an_hour");
+            $result = $gap > Configuration::get("late_grace_hours");
+        }else{
+            $result = false;
+        }
+
+        return $result;
+    }
+
+    // Adapted from Drug_administrations::in_late_grace_hours() (EL MAHFOUDI Nabil)
+    public function has_due_medication(): bool {
+        $time = $this->get_first_pending_time();
+
+        if ($time !== null){
+            $gap = (strtotime(AppTime::get_current_datetime()) - strtotime($time)) / Configuration::get("seconds_in_an_hour");
+            $result = $gap <= Configuration::get("late_grace_hours") && $gap >= 0;
+        }else{
+            $result = false;
+        }
+
+        return $result;
+    }
+
+
     private static function from_row(array $row): Stay {
         return new Stay(
             (int) $row["id"],
