@@ -33,6 +33,23 @@ class ControllerPatients extends Controller
             $until = $new_date->format("Y-m-d H:i:s");
 
             $stays = Stay::get_current_and_upcoming($employee->get_service_id(), $today, $until);
+
+            $late = [];
+            $due = [];
+            $nothing = [];
+
+            foreach ($stays as $stay){
+                $order_level = $stay->get_priority();
+                if ($order_level === 1){
+                    $late [] = $stay;
+                }elseif ($order_level === 2){
+                    $due [] = $stay;
+                }else{
+                    $nothing [] = $stay;
+                }
+            }
+
+            $stays = array_merge($late, $due, $nothing);
         }
 
         (new View("patients"))->show(["user" => $employee, "stays" => $stays]);

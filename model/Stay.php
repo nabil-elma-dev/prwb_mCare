@@ -102,7 +102,10 @@ class Stay extends Model{
         $today_time = AppTime::get_current_datetime();
         $today = explode(" ", $today_time)[0];
 
-        $stmt = self::execute("SELECT min(administered_at) FROM drug_administrations da JOIN prescriptions p ON p.id = da.prescription_id WHERE p.stay_id = :stay_id AND DATE(da.administered_at) = DATE(:today) AND da.employee_id IS NULL", ["stay_id" => $this->get_id(), "today" => $today]);
+        $stmt = self::execute("SELECT min(administered_at) FROM drug_administrations da JOIN prescriptions p ON p.id = da.prescription_id 
+        WHERE p.stay_id = :stay_id AND DATE(da.administered_at) = DATE(:today) AND da.employee_id IS NULL", 
+        ["stay_id" => $this->get_id(), "today" => $today]
+        );
 
         return $stmt->fetchColumn();
     }
@@ -160,6 +163,17 @@ class Stay extends Model{
             $stay[] = self::from_row($row);
         }
         return $stay;
+    }
+
+    public function get_priority(): int {
+        if ($this->has_late_medication()){
+            $priority_nb = 1;
+        }elseif($this->has_due_medication()){
+            $priority_nb = 2;
+        }else{
+            $priority_nb = 3;
+        }
+        return $priority_nb;
     }
 
 }
