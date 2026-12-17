@@ -3,7 +3,8 @@
 /**
  * @var string $web_root
  * @var Employee $user
- * @var Stay $stays
+ * @var Stay $stay
+ * @var Stay[] $stays
  */
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
@@ -36,8 +37,8 @@ $app_now = AppTime::get_current_datetime();
             <h1 class="fs-2">My patients</h1>
 
             <?php if ($user->is_nurse()): ?>
-                <a href="" class="btn btn-primary">New patient</a>
-                <a href="" class="btn btn-light border-primary">Schedule stay</a>
+                <a href="patients/create" class="btn btn-primary">New patient</a>
+                <a href="patients/admit" class="btn btn-light border-primary">Schedule stay</a>
             <?php endif; ?>
         </div>
 
@@ -67,7 +68,7 @@ $app_now = AppTime::get_current_datetime();
                         $td_color = "table-warning";
                         $btn_color = "btn btn-warning";
                      }else{
-                        $td_color = "table-default";
+                        $td_color = "";
                         $btn_color = "btn btn-primary";
                      }
                 ?>
@@ -123,7 +124,7 @@ $app_now = AppTime::get_current_datetime();
                             <?php endif; ?>
                         </td>
                         <td>
-                            <a href = "" class="<?= $btn_color ?>">Open</a>
+                            <a href = "stay/index/ <?= e((string) $stay->get_id()) ?>" class="<?= $btn_color ?>">Open</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
