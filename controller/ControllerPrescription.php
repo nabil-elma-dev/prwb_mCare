@@ -22,7 +22,7 @@ public function index(): void {
 
           if ($stay === false
               || !$employe->is_physician()
-              || !$employe->provides_service($stay->get_service_id())
+              || !$employe->provides_service($stay->get_service()->get_id())
             || $stay->actual_discharge_date_set()
           || $stay->it_is_in_the_past())
         {

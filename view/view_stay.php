@@ -139,7 +139,7 @@ what's left:
             <div class="d-flex mt-3">
                 <h5>Active prescriptions</h5> 
                 <?php if ($user->is_physician() && !$stay->it_is_in_the_past()): ?>
-                    <a href="" class="btn btn-sm btn-primary mx-3 mb-3">Add prescription</a>
+                    <a href="prescription/add/<?= $stay->get_id() ?>" class="btn btn-sm btn-primary mx-3 mb-3">Add prescription</a>
                 <?php endif; ?>
                 <?php if ($stay->exist_prescriptions()) : ?>   
             </div>

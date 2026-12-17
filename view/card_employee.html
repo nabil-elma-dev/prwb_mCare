@@ -12,7 +12,7 @@
                         <?= e($patient->get_last_name()) ?> <?= e($patient->get_first_name()) ?>
 
             ·
-                <?php if ($bed !== false) : ?>
+                <?php if ($stay->bed_assigned()) : ?>
                 <?= e((string) $room->get_number()) ?>/<?= e((string) $bed->get_position()) ?>
 
                 <?php elseif ($stay->actual_discharge_date_set()) : ?>
