@@ -14,8 +14,8 @@ class ControllerPatients extends Controller
 
     public function index(): void
     {
-        $user = $this->get_user_id_or_redirect();
-        $employee = Employee::get_by_id($user);
+        $user_id = $this->get_user_id_or_redirect();
+        $employee = Employee::get_by_id($user_id);
         $stays = [];
 
         if ($employee !== false && !$employee->is_active()) {
@@ -58,11 +58,15 @@ class ControllerPatients extends Controller
     public function photo(): void
     {
         
-        $user = $this->get_user_id_or_redirect();
-        $employee = Employee::get_by_id($user);
+        $user_id = $this->get_user_id_or_redirect();
+        $employee = Employee::get_by_id($user_id);
 
         $patient_id = isset($_GET["param1"]) && $_GET["param1"] !== "" ? (int) $_GET["param1"] : 0;
         $patient = Patient::get_by_id($patient_id);
+
+        if ($patient === false || !$patient->has_picture()){
+            Tools::abort("Not found", 404);
+        }
 
         if (Stay::patient_has_stay($patient_id)){
             if (!$employee->has_service()){
@@ -70,10 +74,6 @@ class ControllerPatients extends Controller
             }elseif (!Stay::patient_has_stay_in_service($patient_id, $employee->get_service_id())) {
                 $this->redirect("patients", "index");
             }
-        }
-
-        if ($patient === false || !$patient->has_picture()){
-            Tools::abort("Not found", 404);
         }
 
         $path_file = (string) $patient->get_picture_path();
