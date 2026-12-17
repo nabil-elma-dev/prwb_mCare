@@ -58,10 +58,20 @@ class ControllerPatients extends Controller
     public function photo(): void
     {
         
-        $this->get_user_id_or_redirect();
+        $user = $this->get_user_id_or_redirect();
+        $employee = Employee::get_by_id($user);
 
         $patient_id = isset($_GET["param1"]) && $_GET["param1"] !== "" ? (int) $_GET["param1"] : 0;
         $patient = Patient::get_by_id($patient_id);
+
+        if (Stay::patient_has_stay($patient_id)){
+            if (!$employee->has_service()){
+                $this->redirect("main", "index");
+            }elseif (!Stay::patient_has_stay_in_service($patient_id, $employee->get_service_id())) {
+                $this->redirect("patients", "index");
+            }
+        }
+
         if ($patient === false || !$patient->has_picture()){
             Tools::abort("Not found", 404);
         }

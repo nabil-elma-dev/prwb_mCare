@@ -176,4 +176,18 @@ class Stay extends Model{
         return $priority_nb;
     }
 
+    public static function patient_has_stay(int $patient_id): bool {
+        $stmt = self::execute("SELECT * FROM stays WHERE patient_id = :patient_id", ["patient_id" => $patient_id]);
+        $row = $stmt->fetch();
+        return $row !== false;
+    }
+
+    public static function patient_has_stay_in_service(int $patient_id, int $service_id): bool {
+            $stmt = self::execute("SELECT * FROM stays WHERE patient_id = :patient_id AND service_id = :service_id"
+            ,["patient_id" => $patient_id, "service_id" => $service_id]);
+            $row = $stmt->fetch();
+
+        return $row !== false;
+    }
+
 }
