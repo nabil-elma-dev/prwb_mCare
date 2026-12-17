@@ -79,20 +79,10 @@ public function index(): void {
 
 
 
-            //test
+            //ok ->persist
             if ( empty($errors) && !empty($selected_drugs_ids) ) {
                 $prescription ->persist();
                 $this->redirect("stay", "index", (string) $stay->get_id());
-            }else{
-
-                echo"Nope pas passe";
-                echo " <br>";
-                print_r($selected_drugs_ids);
-                echo " <br>";
-
-                print_r(  $errors );
-
-
             }
 
         }else {

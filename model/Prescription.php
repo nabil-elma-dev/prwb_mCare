@@ -119,9 +119,7 @@ class Prescription extends Model {
     public function set_drugs(array $drugs): void {
         $this->drugs = $drugs;
     }
-    public function get_stay_object(): Stay | false {
-        return Stay::get_by_id($this->stay_id);
-    }
+
     private static function is_valide_date_format(string $date): bool {
         $formt_de_date_attendu = DateTime::createFromFormat("Y-m-d", $date);
         return $formt_de_date_attendu !== false && $formt_de_date_attendu->format("Y-m-d") === $date;
@@ -129,7 +127,7 @@ class Prescription extends Model {
 
     public function validate(): array {
         $errors = [];
-        $stay = $this->get_stay_object();
+        $stay = $this->get_stay();
 
         // verif format et si vide
         if($this->start_date === "") {
