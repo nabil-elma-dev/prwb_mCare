@@ -48,7 +48,7 @@ $app_now = AppTime::get_current_datetime();
         <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>Patient</th>
+                    <th class="w-25">Patient</th>
                     <th>NISS</th>
                     <th>Admission</th>
                     <th>Planned discharge</th>
@@ -59,7 +59,19 @@ $app_now = AppTime::get_current_datetime();
             </thead>
             <tbody>
                 <?php foreach ($stays as $stay): ?>
-                    <tr>
+                <?php
+                     if ($stay->has_late_medication()){
+                        $td_color = "table-danger";
+                        $btn_color = "btn btn-danger";
+                     }elseif($stay->has_due_medication()){
+                        $td_color = "table-warning";
+                        $btn_color = "btn btn-warning";
+                     }else{
+                        $td_color = "table-default";
+                        $btn_color = "btn btn-primary";
+                     }
+                ?>
+                    <tr class="<?= $td_color ?>" >
                         <td>
                             <?php $patient = $stay->get_patient(); ?>
                             <?php if ($patient->has_picture()): ?>
@@ -75,6 +87,11 @@ $app_now = AppTime::get_current_datetime();
                             <?= e($patient->get_first_name()) ?>
                             <?php if ($patient->is_allergic()): ?>
                                 <span class="badge rounded-pill text-bg-warning">Allergic</span>
+                            <?php endif; ?>
+                            <?php if ($stay->has_late_medication()): ?>
+                                <span class="badge rounded-pill text-bg-danger">Medication late</span>
+                            <?php elseif ($stay->has_due_medication()): ?>
+                                <span class="badge rounded-pill text-bg-warning">Medication due</span>
                             <?php endif; ?>
                         </td>
                         <td>
@@ -106,7 +123,7 @@ $app_now = AppTime::get_current_datetime();
                             <?php endif; ?>
                         </td>
                         <td>
-                            <a href = "" class="btn btn-primary">Open</a>
+                            <a href = "" class="<?= $btn_color ?>">Open</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
