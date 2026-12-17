@@ -58,6 +58,8 @@ class ControllerPatients extends Controller
     public function photo(): void
     {
         
+        $this->get_user_id_or_redirect();
+
         $patient_id = isset($_GET["param1"]) && $_GET["param1"] !== "" ? (int) $_GET["param1"] : 0;
         $patient = Patient::get_by_id($patient_id);
         if ($patient === false || !$patient->has_picture()){
