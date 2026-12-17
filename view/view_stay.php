@@ -267,7 +267,7 @@ what's left:
 
                                             <tbody>
                                                 <tr>
-                                                    <td> <input type="text" name="qty" size=<?= Configuration::get("qty_administered_txtfield_size") ?>> </td>
+                                                    <td> <input type="text" name="quantity" size=<?= Configuration::get("qty_administered_txtfield_size") ?>> </td>
                                                     <td> <input type="text" name="memo" placeholder="required if qty < dose"> </td>
                                                     <td> <input type="submit" value="Save" class="btn btn-sm btn-primary"> </td>
                                                 </tr>

@@ -60,6 +60,7 @@ class ControllerStay extends Controller {
                                     "next_drug_administrations" => $next_drug_administrations,
                                     "realized_administrations" => $realized_administrations]);
     }
+    
 
     public function realized(): void {}
     public function edit_planned_discharge(): void {}

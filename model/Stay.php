@@ -165,16 +165,7 @@ class Stay extends Model {
             self::execute("UPDATE stays SET bed_id = NULL where id = :stay_id", ["stay_id" => $this->id]);
     }
 
-    public function validate_administration(int $quantity, string $memo): array {
-        $errors = [];
-        if ($quantity < 0) {
-            $errors[] = "Quantity must be strictly positive.";
-        }
-        if ($memo === null) {
-            $errors[] = "Memo is required when quantity is less than the prescribed dose";
-        }
-        return $errors;
-    }
+    
 
     // made static because this operation does not involve a specific "stay" object
     public static function patient_and_employee_share_a_service(int $patient_id, int $service_id) : bool {

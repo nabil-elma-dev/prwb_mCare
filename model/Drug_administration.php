@@ -51,6 +51,17 @@ class Drug_administration extends Model {
         return $this->memo;
     }
 
+    public function set_employee(Employee $employee_in_charge): void {
+        if ($employee_in_charge->is_nurse()) {
+            $this->employee = $employee_in_charge;
+        }
+    }
+
+
+    public function set_memo(string $memo): void {
+        $this->memo = $memo;
+    }
+
     private function get_interval_in_hours() : float { // casting the result to int would return an imprecise interval
         $app_now = AppTime::get_current_datetime();
         return (strtotime($app_now) - strtotime($this->get_administered_at())) / Configuration::get("seconds_in_an_hour");
@@ -68,6 +79,44 @@ class Drug_administration extends Model {
         return $this->get_interval_in_hours() < 0;
     }
 
+    public function validate_administration(): array {
+        $errors = [];
+        if ($this->quantity < 0) {
+            $errors[] = "Quantity must be strictly positive.";
+        }
+        if ($this->memo === null) {
+            $errors[] = "Memo is required when quantity is less than the prescribed dose";
+        }
+        return $errors;
+    }
+
+    public function persist() : array {
+        $errors = $this->validate_administration();
+        if ($errors !== []) {
+            return $errors;
+        }
+        if (self::get_by_id($this->id) !== false) {
+            self::execute(" UPDATE drug_administrations 
+                            SET drug_id = :drug_id,
+                                employee_id = :employee_id,
+                                administered_at = :administered_at,
+                                prescription_id = :prescription_id,
+                                quantity = :quantity,
+                                memo = :memo
+                            WHERE id = :id", 
+                            [   "drug_id" => $this->drug->get_id(),
+                                "employee_id" => $this->employee->get_id(),
+                                "administered_at" => $this->administered_at,
+                                "prescription_id" => $this->prescription->get_id(),
+                                "quantity" => $this->quantity,
+                                "memo" => $this->memo,
+                                "id" => $this->id       
+                            ]);
+        }
+        return [];
+    }
+
+    
     public static function get_by_id(mixed $id): Drug_administration|false {
         $drug_administration = false;
         $stmt = self::execute("SELECT * FROM drug_administrations WHERE id = :id", ["id" => $id]);
