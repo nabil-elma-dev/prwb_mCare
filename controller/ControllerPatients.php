@@ -29,7 +29,7 @@ class ControllerPatients extends Controller {
         // made static because this operation does not involve a specific "stay" object
         if (!Stay::patient_and_employee_share_a_service(
                 $patient->get_id(), 
-                $employee_in_session->get_service_id()
+                $employee_in_session->get_service()->get_id()
             )
         ) {
             Tools::abort("Not found", 404);

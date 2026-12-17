@@ -6,23 +6,30 @@ require_once "framework/Configuration.php";
 require_once "framework/View.php";
 require_once "model/Employee.php";
 require_once "model/Stay.php";
-require_once "model/Room.php";
+require_once "model/Drug_administration.php";
 
 class ControllerStay extends Controller {
     public function index(): void {
         // get employee object 
         $user_in_session_id = $this->get_user_id_or_redirect();
         $employee = Employee::get_by_id($user_in_session_id);
-        
         // get stay object
         $stay_id = $_GET["param1"] ?? "";
         $stay = Stay::get_by_id($stay_id);
+
+        $service = $stay !== false ? $stay->get_service() : false; // mandatory check, otherwise member method on boolean would trigger an error
         
         // Redirect if the stay does not exist or if the employee does not provide the service associated with it        
         if ($stay === false 
-            || !$employee->provides_service($stay->get_service_id())) 
+            || !$employee->provides_service($service->get_id())) 
         {
             $this->redirect("patient", "index"); // n.b.: my_patient view has not been implemented yet  
+        }
+
+        // updating bed_id at null if hospitalization ended yesterday
+        if ($stay->get_bed() !== null && $stay->it_is_in_the_past()) {
+            $stay->vacate_bed_after_discharge();
+            $this->redirect("stay", "index", $stay_id);
         }
 
         // get patient object
@@ -35,16 +42,25 @@ class ControllerStay extends Controller {
         $room = $stay->get_room();
         
         // get array of prescriptions        
-        $prescriptions = $stay->get_current_prescriptions();
+        $prescriptions = $stay->get_prescriptions();
+    
+        // get next 4 drug administrations
+        $next_drug_administrations = $stay->get_next_four_drug_administrations();
 
-        // build view /stay/index
-        (new View("stay", "index"))->show([ "patient" => $patient, 
+        // get realized administrations
+        $realized_administrations = $stay->get_realized_administrations();
+
+        // build view
+        (new View("stay"))->show([ "patient" => $patient, 
                                     "stay" => $stay, 
                                     "bed" => $bed,
                                     "room" => $room,
                                     "user" => $employee,
-                                    "prescriptions" => $prescriptions ]);
+                                    "prescriptions" => $prescriptions,
+                                    "next_drug_administrations" => $next_drug_administrations,
+                                    "realized_administrations" => $realized_administrations]);
     }
+    
 
     public function realized(): void {}
     public function edit_planned_discharge(): void {}

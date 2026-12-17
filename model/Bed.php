@@ -10,7 +10,7 @@ class Bed extends Model {
     public function __construct(
         private ?int $id,
         private int $position,
-        private int $room_id
+        private Room $room 
     ) {
     }
 
@@ -23,14 +23,14 @@ class Bed extends Model {
     }
 
     public function get_room_id(): int {
-        return $this->room_id;
+        return $this->room;
     }
 
     public function get_room() : Room {
-        return Room::get_by_id($this->room_id);
+        return Room::get_by_id($this->room->get_id());
     }
 
-    public static function get_by_id(int $id): Bed|false {
+    public static function get_by_id(mixed $id): Bed|false {
         $bed = false;
         $stmt = self::execute("SELECT * FROM beds WHERE id = :id", ["id" => $id]);
         $row = $stmt->fetch();
@@ -41,6 +41,9 @@ class Bed extends Model {
     }
 
     private static function from_row(array $row): Bed {
-        return new Bed((int) $row["id"], (int) $row["position"], (int) $row["room_id"]);
+        return new Bed(
+            (int) $row["id"], 
+            (int) $row["position"], 
+            Room::get_by_id((int) $row["room_id"]));
     }
 }
