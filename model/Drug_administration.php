@@ -84,7 +84,7 @@ class Drug_administration extends Model {
         if ($this->quantity < 0) {
             $errors[] = "Quantity must be strictly positive.";
         }
-        if ($this->memo === null) {
+        if ($this->memo === null || $this->memo === "") {
             $errors[] = "Memo is required when quantity is less than the prescribed dose";
         }
         return $errors;

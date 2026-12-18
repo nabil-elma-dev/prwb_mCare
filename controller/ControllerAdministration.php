@@ -13,8 +13,8 @@ require_once "utils/AppTime.php";
 
 class ControllerAdministration extends Controller {
     public function index(): void {
-
     }
+
     public function encode() : void {
         // retrieving employee in session
         $user_id = $this->get_user_id_or_redirect();
@@ -33,12 +33,16 @@ class ControllerAdministration extends Controller {
         $memo = $_POST["memo"] ?? null;
         
 
-        if ($stay === false || $drug_administration === false || !$user->is_nurse()) {
+        // redirection towards main if access not granted
+        if ($stay === false || $drug_administration === false || !$user->is_nurse() || $_SERVER["REQUEST_METHOD"] !== "POST") {
             $this->redirect("main", "index");    
         }
 
         
+        // retrieving current time
         $app_now = AppTime::get_current_datetime();
+
+        // building drug_administration's object
         $administration_about_to_be_given = new Drug_administration($drug_administration->get_id(), 
                                                  $drug_administration->get_drug(),
                                                  $user,
@@ -48,20 +52,24 @@ class ControllerAdministration extends Controller {
                                                  (int) $quantity
         );
 
+        // scan object
         $errors = $administration_about_to_be_given->validate_administration();
 
+        // persist into PRG if no error has been found
         if ($errors === []) {
-            $administration_about_to_be_given->persist();
-            $this->redirect("stay", "index", (string) $stay->get_id());    
+            $administration_about_to_be_given->persist(); 
+            $this->redirect("stay", "index", (string) $stay->get_id());   
         }
 
-        (new View("stay"))->show([ "patient" => $patient, 
+        (new View("stay"))->show([ "patient" => $stay->get_patient(), 
                                     "stay" => $stay, 
-                                    "bed" => $bed,
-                                    "room" => $room,
-                                    "user" => $employee,
-                                    "prescriptions" => $prescriptions,                                "next_drug_administrations" => $next_drug_administrations,
-                                    "realized_administrations" => $realized_administrations,
+                                    "bed" => $stay->get_bed(),
+                                    "room" => $stay->get_bed()->get_room(),
+                                    "user" => $user,
+                                    "prescriptions" => $stay->get_prescriptions(),   
+                                    "concerned_drug_administration" => $drug_administration,     
+                                    "realized_administrations" => $stay->get_realized_administrations(),
+                                    "next_drug_administrations" => $stay->get_next_four_drug_administrations(),
                                     "errors" => $errors]);    }
 }
 ?>

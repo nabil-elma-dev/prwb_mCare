@@ -6,9 +6,11 @@
  * @var Stay $stay
  * @var Bed $bed
  * @var Room $room
+ * @var Drug_administration $concerned_drug_administration
  * @var array $prescriptions
  * @var array $next_drug_administrations
  * @var array $realized_administrations
+ * @var array $errors
  */
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
@@ -253,9 +255,10 @@ what's left:
                             </td>
                             <td> <?= e($drug_administration->get_drug()->get_active_ingredient())?> </td>
                             <td> <?= e($drug_administration->get_drug()->get_dose_per_administration()) ?> </td>
+
+                            <!-- form for nurse -->
                             <?php if ($user->is_nurse() && !$drug_administration->administration_for_later()): ?>
                                 <td> 
-                                    <!--TODO: implement form's behaviour -->
                                     <form action="administration/encode/<?= e($stay->get_id()); ?>/<?= e($drug_administration->get_id()) ?>" method="post">
                                         <table>
                                             <thead>
@@ -270,6 +273,23 @@ what's left:
                                                     <td> <input type="text" name="quantity" size=<?= Configuration::get("qty_administered_txtfield_size") ?>> </td>
                                                     <td> <input type="text" name="memo" placeholder="required if qty < dose"> </td>
                                                     <td> <input type="submit" value="Save" class="btn btn-sm btn-primary"> </td>
+                                                </tr>
+                                                <tr>
+                                                    <?php if (isset($errors) && $errors !== []) : ?>
+                                                        <p class="text-muted mb-0 bg-red"> 
+                                                            <?php if ($drug_administration->get_id() === $concerned_drug_administration->get_id()) : ?>
+                                                            <ul>
+                                                                <?php foreach ($errors as $error): ?>
+                                                                    <li>
+                                                                        <small>
+                                                                            <?= $error ?>
+                                                                        </small>
+                                                                    </li>
+                                                                <?php endforeach; ?>
+                                                            </ul>   
+                                                            <?php endif; ?>
+                                                        </p>
+                                                    <?php endif; ?>
                                                 </tr>
                                             </tbody>
                                         </table>
