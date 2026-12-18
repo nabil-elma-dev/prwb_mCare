@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 require_once "framework/Model.php";
 require_once "Drug.php";
+require_once "Prescription.php";
 
 
 class Drug_Prescription extends Model {
     public function __construct(
         private ?int $id,
-        private int $drug_id,
-        private int $prescription_id,
+        private Drug $drug,
+        private Prescription $prescription,
         private string $end_date
     ) {
     }
@@ -19,20 +20,16 @@ class Drug_Prescription extends Model {
         return $this->id;
     }
 
-    public function get_drug_id(): int {
-        return $this->drug_id;
+    public function get_drug(): Drug {
+        return $this->drug;
     }
 
-    public function get_prescription_id(): int {
-        return $this->prescription_id;
+    public function get_prescription_(): Prescription {
+        return $this->prescription;
     }
 
     public function get_end_date(): string {
         return $this->end_date;
-    }
-
-    public function get_drug(): Drug {
-        return Drug::get_by_id($this->drug_id);
     }
 
     public static function get_drug_prescriptions(int $prescription_id): array {
@@ -70,8 +67,8 @@ class Drug_Prescription extends Model {
     private static function object_builder_from_row(array $row): Drug_Prescription {
         return new Drug_prescription(
             (int) $row["id"],
-            $row["drug_id"],
-            $row["prescription_id"],
+            Drug::get_by_id($row["drug_id"]),
+            Prescription::get_by_id($row["prescription_id"]),
             $row["end_date"]
         );
     }

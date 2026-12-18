@@ -7,6 +7,9 @@ require_once "utils/AppTime.php";
 require_once "Patient.php";
 require_once "Bed.php";
 require_once "Room.php";
+require_once "Service.php";
+require_once "Patient.php";
+require_once "Prescription.php";
 
 class Stay extends Model {
     
@@ -15,9 +18,9 @@ class Stay extends Model {
         private string $admission_date,
         private string $planned_discharge_date,
         private ?string $actual_discharge_date,
-        private int $patient_id,
-        private int $service_id,
-        private ?int $bed_id
+        private Patient $patient,
+        private Service $service,
+        private ?Bed $bed
     ) {}
 
     public function get_id(): mixed {
@@ -44,20 +47,72 @@ class Stay extends Model {
         return $this->actual_discharge_date !== null;
     }
 
-    public function get_patient_id(): int {
-        return $this->patient_id;
+    public function get_patient(): Patient {
+        return $this->patient;
     }
 
-    public function get_service_id(): int {
-        return $this->service_id;
+    public function get_service(): Service {
+        return $this->service;
     }
 
-    public function get_bed_id(): ?int {
-        return $this->bed_id;
+    public function get_bed(): ?Bed {
+        return $this->bed;
+    }
+
+    public function get_room(): Room | false {
+        $room = $this->bed !== null ? $this->bed->get_room() : null;
+        return $room !== null ? $room: false;
     }
 
     public function bed_assigned(): bool {
-        return $this->bed_id !== null;
+        return $this->bed !== null;
+    }
+
+    public function get_next_four_drug_administrations(): array {
+        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
+        $due_administrations = [];
+        $stmt = self::execute(" SELECT d_a.id
+                                FROM drug_administrations d_a
+                                    JOIN prescriptions p ON d_a.prescription_id = p.id 
+                                WHERE p.stay_id = :stay_id
+                                    AND d_a.employee_id IS NULL 
+                                    AND date(d_a.administered_at) >= :current_date
+                                ORDER BY d_a.administered_at, d_a.drug_id 
+                                LIMIT 4", // tried grabbing next_planned_limit from dev.ini with Configuration::get, but got an error message
+                                [
+                                    "stay_id" => $this->id,
+                                    "current_date" => $current_date,
+                                ]);
+        $records = $stmt->fetchAll();
+        
+        foreach ($records as $row) {
+            $due_administrations[] = Drug_administration::get_by_id($row["id"]); 
+            /*
+            * A static method is called to build Drug_administration objects
+            * because no foreign key referencing drug_administrations.id exists.
+            */        
+        }
+        return $due_administrations;
+    }
+
+    public function get_realized_administrations(): array {
+        $realized_administrations = [];
+        $stmt = self::execute(" SELECT d_a.id
+                                FROM drug_administrations d_a
+                                    JOIN prescriptions p ON d_a.prescription_id = p.id 
+                                WHERE p.stay_id = :stay_id
+                                    AND d_a.employee_id IS NOT NULL
+                                ORDER BY d_a.administered_at DESC", ["stay_id" => $this->id,]);
+        $records = $stmt->fetchAll();
+
+        foreach ($records as $row) {
+            $realized_administrations[] = Drug_administration::get_by_id($row["id"]); 
+            /*
+            * A static method is called to build Drug_administration objects
+            * because no foreign key referencing drug_administrations.id exists.
+            */        
+        }
+        return $realized_administrations;
     }
 
     public function current_date_in_range(): bool {
@@ -92,26 +147,25 @@ class Stay extends Model {
         return $current_date > ($this->get_discharge_date());
     }
 
-    public function get_current_prescriptions(): array {
-        return Prescription::get_current_prescriptions_by_stay_id($this->id);
+    public function ended_yesterday(): bool {
+        $current_date = date("Y-m-d", strtotime(AppTime::get_current_datetime()));
+        return (int) round((strtotime($current_date) - strtotime($this->get_discharge_date())) / 86400) === 1;
     }
 
-    public function exist_current_prescriptions(): bool {
-        return count($this->get_current_prescriptions()) > 0; 
+    public function get_prescriptions(): array {
+        return Prescription::get_prescriptions_by_stay_id($this->id);
     }
 
-    public function get_patient(): Patient {
-        return Patient::get_by_id($this->patient_id);
+    public function exist_prescriptions(): bool {
+        return count($this->get_prescriptions()) > 0; 
     }
 
-    public function get_bed(): Bed | false {
-        return $this->bed_id !== null ? Bed::get_by_id($this->bed_id) : false;
+
+    public function vacate_bed_after_discharge(): void {
+            self::execute("UPDATE stays SET bed_id = NULL where id = :stay_id", ["stay_id" => $this->id]);
     }
 
-    public function get_room(): Room | false {
-        $bed = $this->get_bed();
-        return $bed !== false ? $bed->get_room() : false;
-    }
+    
 
     // made static because this operation does not involve a specific "stay" object
     public static function patient_and_employee_share_a_service(int $patient_id, int $service_id) : bool {
@@ -137,12 +191,10 @@ class Stay extends Model {
             $row["admission_date"], // source: https://www.php.net/manual/en/datetime.createfromformat.php
             $row["planned_discharge_date"],
             $row["actual_discharge_date"] ?? null,
-            (int) $row["patient_id"],
-            (int) $row["service_id"],
-            (int) $row["bed_id"] ?? null 
+            Patient::get_by_id($row["patient_id"]),
+            Service::get_by_id($row["service_id"]),
+            $row["bed_id"] !== null ? Bed::get_by_id($row["bed_id"]) : null,
         );
     }
 }
-
-
 ?>

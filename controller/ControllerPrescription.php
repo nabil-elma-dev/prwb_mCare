@@ -22,7 +22,7 @@ public function index(): void {
 
           if ($stay === false
               || !$employe->is_physician()
-              || !$employe->provides_service($stay->get_service_id())
+              || !$employe->provides_service($stay->get_service()->get_id())
             || $stay->actual_discharge_date_set()
           || $stay->it_is_in_the_past())
         {
@@ -52,28 +52,54 @@ public function index(): void {
             //on recup la tab des drugs input
             $drugs_user_select = $_POST["drugs"] ?? [];
 
-            if ( !is_array($drugs_user_select)){
-              $drugs_user_select = []; 
+            if (!is_array($drugs_user_select)) {
+                $drugs_user_select = [];
             }
-
+            //recup tout les id
             foreach ($drugs_user_select as $raw_id) {
                 $id = (int) $raw_id;
                 if (!in_array($id, $selected_drugs_ids, true))
-                    $selected_drugs_ids = $id;
+                    $selected_drugs_ids[] = $id;
+            }
+            // recup tout les objets coché
+            $selected_drugs = [];
+            foreach ($drugs_all as $drug) {
+                if(in_array($drug->get_id(), $selected_drugs_ids, true)){
+                    $selected_drugs [] = $drug;
+                }
+
             }
 
 
             $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $start_date);
-            $errors  = $prescription ->validate($stay, $end_date);
-            $persist = $prescription ->persist($prescription->stay_id() , $prescription->get_physician_id(), $prescription->get_start_date())
+            $prescription ->set_end_date($end_date);
+            $prescription ->set_drugs($selected_drugs);
+            $prescription ->set_drug_ids($selected_drugs_ids);
+            $errors  = $prescription ->validate();
 
-            //test 
+
+
+            //test
+            if ( empty($errors) && !empty($selected_drugs_ids) ) {
+                $prescription ->persist();
+                $this->redirect("stay", "index", (string) $stay->get_id());
+            }else{
+
+                echo"Nope pas passe";
+                echo " <br>";
+                print_r($selected_drugs_ids);
+                echo " <br>";
+
+                print_r(  $errors );
+
+
+            }
 
         }else {
-            // submit pas bon ---> on reecrit les valeur par defaut du input
+            // submit pas bon ---> on reecrit les valeur  du input
             $today = date("Y-m-d", strtotime($app_now));
             $start_date = max($today, $stay->get_admission_date());
-            $end_date = $stay->get_planned_discharge_date();
+            $end_date = $stay->get_planned_discharge_date() ;
         }
 
          (new View("add_prescription")) -> show ([
