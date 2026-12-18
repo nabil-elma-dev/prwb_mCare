@@ -37,19 +37,23 @@ class ControllerAdministration extends Controller {
         if ($stay === false || $drug_administration === false || !$user->is_nurse() || $_SERVER["REQUEST_METHOD"] !== "POST") {
             $this->redirect("main", "index");    
         }
-
         
         // retrieving current time
         $app_now = AppTime::get_current_datetime();
 
         // building drug_administration's object
+        /* 
+            N.B.:   if user fills quantity field with a string, a system error message is displayed. 
+                    Furthermore, if user fills quantity field with a float, it is automatically casted to int
+                    these cases will be handled during iteration 2 with javascript 
+        */
         $administration_about_to_be_given = new Drug_administration($drug_administration->get_id(), 
                                                  $drug_administration->get_drug(),
                                                  $user,
                                                  $app_now,
                                                  $drug_administration->get_prescription(),
                                                  $memo,
-                                                 (int) $quantity
+                                                (int) $quantity
         );
 
         // scan object

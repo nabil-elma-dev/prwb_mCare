@@ -81,10 +81,13 @@ class Drug_administration extends Model {
 
     public function validate_administration(): array {
         $errors = [];
+        if ($this->quantity > $this->drug->get_dose_per_administration()) {
+            $errors[] = "Quantity exceeds required dose per administration";
+        }
         if ($this->quantity < 0) {
             $errors[] = "Quantity must be strictly positive.";
         }
-        if ($this->memo === null || $this->memo === "") {
+        if (($this->memo === null || $this->memo === "") && $this->quantity < $this->drug->get_dose_per_administration()) {
             $errors[] = "Memo is required when quantity is less than the prescribed dose";
         }
         return $errors;

@@ -274,26 +274,24 @@ what's left:
                                                     <td> <input type="text" name="memo" placeholder="required if qty < dose"> </td>
                                                     <td> <input type="submit" value="Save" class="btn btn-sm btn-primary"> </td>
                                                 </tr>
-                                                <tr>
-                                                    <?php if (isset($errors) && $errors !== []) : ?>
-                                                        <p class="text-muted mb-0 bg-red"> 
-                                                            <?php if ($drug_administration->get_id() === $concerned_drug_administration->get_id()) : ?>
-                                                            <ul>
-                                                                <?php foreach ($errors as $error): ?>
-                                                                    <li>
-                                                                        <small>
-                                                                            <?= $error ?>
-                                                                        </small>
-                                                                    </li>
-                                                                <?php endforeach; ?>
-                                                            </ul>   
-                                                            <?php endif; ?>
-                                                        </p>
-                                                    <?php endif; ?>
-                                                </tr>
                                             </tbody>
                                         </table>
                                     </form> 
+                                    <?php if (isset($errors) && $errors !== []) : ?>
+                                        <p class="text-muted mb-0 bg-red"> 
+                                            <?php if ($drug_administration->get_id() === $concerned_drug_administration->get_id()) : ?>
+                                                <ul class="ps-3">
+                                                    <?php foreach ($errors as $error): ?>
+                                                        <li>
+                                                            <small class="text-danger">
+                                                                <?= $error ?>
+                                                            </small>
+                                                        </li>
+                                                    <?php endforeach; ?>
+                                                </ul>   
+                                            <?php endif; ?>
+                                        </p>
+                                    <?php endif; ?>
                                 </td>
                             <?php elseif ($user->is_nurse()): ?>
                                 <td>Later</td>

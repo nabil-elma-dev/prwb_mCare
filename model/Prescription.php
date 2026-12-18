@@ -25,7 +25,7 @@ class Prescription extends Model {
         return $this->stay;
     }
 
-    public function get_nurse(): Employee {
+    public function get_nurse(): ?Employee {
         return $this->nurse;
     }
 
@@ -53,6 +53,8 @@ class Prescription extends Model {
     public function get_drug_prescriptions(): array {
         return Drug_prescription::get_drug_prescriptions($this->id);
     }
+
+    
     
     public static function get_prescriptions_by_stay_id(int $stay_id): array {
         $stmt = self::execute(" SELECT DISTINCT p.* 
