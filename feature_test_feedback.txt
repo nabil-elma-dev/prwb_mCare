@@ -1,0 +1,19 @@
+Author: Nabil
+
+Test execution date: 18-12-2026 18:55
+Tested on local branch: feat_my_patients
+Tested on commit: 3f990ef
+
+ISSUE TO FIX
+    a) wrong redirection if no service associated to employee in session
+        - Expected behaviour: After logging in, a physician/nurse should be redirected to main/index if they have no active service.
+        - Actual behaviour: The employee is redirected to patients/index instead.
+
+POSSIBLE REFACTORING
+
+    a)  Instead of having patient_has_stay as a static method in the Stay model, 
+        we could implement it as an instance method in the Patient model.
+
+    b)  In view_patients, there is no need to explicitly cast the displayed data to strings.
+        Both echo "" and <?= ?> automatically display the output as a string, so explicit string casting is unnecessary.
+
