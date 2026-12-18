@@ -1,0 +1,21 @@
+Author: Nabil
+
+Test execution date: 18-12-2026 
+Tested on local branch: feat_add_prescription
+Tested on commit: 0cfb0b6
+
+ISSUE TO FIX 
+a)  A prescription should not start before a date between the current date and the planned_discharge_date (Prescription.php, lines: 155-157).
+
+    Example:
+    - Start date: 05-11-2026
+    - End date: 20-11-2026
+    - Current date: 12-11-2026
+
+    The current implementation of the validate() method in the Prescription model allows me to set a prescription's start date in the past, 
+    resulting in an anachronism.
+
+POSSIBLE REFACTORING
+
+a) coloring view components in red when $errors[] is not empty (see doc on moodle for further details);
+b) displaying "allergenic" badge next to drugs having an allergenic component

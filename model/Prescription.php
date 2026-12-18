@@ -166,13 +166,13 @@ class Prescription extends Model {
 
         // validation drugs
         if(count($this->drug_ids )==0) {
-            $errors["drugs"][] = "Select at leat oone drug";
+            $errors["drugs"][] = "Select at least one drug";
         }elseif (count($this->drugs) !== count($this->drug_ids)) {
             $errors["drugs"][] =  "Invalide";
         }
 
         //verif alergie et chevauchement
-         $patient = $stay->get_patient();
+        $patient = $stay->get_patient();
         foreach ($this->drugs as $drug) {
 
             if ($drug->is_allergenic() && $patient->is_allergic()){
@@ -203,9 +203,6 @@ class Prescription extends Model {
         );
 
         $nb_lignes = $query->rowCount();
-
-
-
         return  $nb_lignes > 0 ;
     }
 
