@@ -6,6 +6,7 @@ require_once "framework/View.php";
 require_once "model/Employee.php";
 require_once "model/Stay.php";
 require_once "model/Service.php";
+require_once "model/Prescription.php";
 
 class ControllerPrescription extends Controller {
 
@@ -13,6 +14,30 @@ public function index(): void {
      $this->redirect("patients", "index");
 
     }
+
+public function confirm_delete(): void
+{
+    $user = $this->get_user_id_or_redirect();
+    $employe = Employee::get_by_id($user);
+    $prescription = Prescription::get_by_id($_GET["param1"] ?? "");
+    $stay = $prescription->get_stay();
+    $patient = $stay->get_patient();
+    $status = $stay->current_date_in_range() ? "Current" : "upcomming";
+    $app_now = AppTime::get_current_datetime();
+
+
+    (new View("delete_prescription")) -> show ([
+        "user" => $employe,
+        "app_now" =>$app_now,
+        "prescription" => $prescription,
+        "stay" => $stay,
+        "patient" => $patient,
+        "bed" => $stay->get_bed(),
+        "room" => $stay->get_room(),
+        "status" =>$status
+    ] );
+
+}
 
     public function add(): void{
          $user = $this->get_user_id_or_redirect();

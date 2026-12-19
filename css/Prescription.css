@@ -16,3 +16,9 @@
 
 
 }
+.delete_box{
+        background-color: #ffd787;
+        padding: 1rem;
+        border-radius: 0.375rem;
+        border: 1px solid #dee2e6;
+}

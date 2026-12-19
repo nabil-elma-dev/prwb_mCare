@@ -194,7 +194,7 @@ what's left:
                             </td> 
                                 <?php if ($user->is_physician() && !$prescription->any_drug_already_administered_once()) : ?>
                                     <td>
-                                        <a href="" class="btn btn-sm btn-outline-danger mt-2">
+                                        <a href="prescription/confirm_delete/<?= $prescription->get_id()?>" class="btn btn-sm btn-outline-danger mt-2">
                                             Delete
                                         </a>
                                     </td>
