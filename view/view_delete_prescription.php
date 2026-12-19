@@ -33,6 +33,8 @@
                 <?php  foreach ($prescription->get_drug_prescriptions() as $drug): ?>
                     <li>
                         <?= e($drug->get_drug()->get_active_ingredient())?>
+                        -->
+                        <?= e($drug->get_end_date())?>
 
                     </li>
                 <?php endforeach; ?>
@@ -42,10 +44,10 @@
         </div>
 
         <form method="post"
-              action="prescription/confirm_delete/<?= $prescription->get_id() ?>">
+              action="prescription/confirm_delete/<?= e((string) $prescription->get_id())?>">
 
-            <button type="submit" class="btn btn-danger">Yes, Delete prescription</button>
-            <a href="stay/index/<?=$stay->get_id()?>" class="btn btn-secondary">Cancel</a>
+            <button type="submit" name="delete" class="btn btn-danger">Yes, Delete prescription</button>
+            <a href="stay/index/<?= e((string) $stay->get_id())?>" class="btn btn-secondary">Cancel</a>
 
         </form>
 

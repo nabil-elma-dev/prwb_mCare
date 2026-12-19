@@ -25,6 +25,18 @@ public function confirm_delete(): void
     $status = $stay->current_date_in_range() ? "Current" : "upcomming";
     $app_now = AppTime::get_current_datetime();
 
+    //verif droit
+    if(  !$employe->is_physician()
+        || !$employe->provides_service($stay->get_service()->get_id())
+        || $stay->actual_discharge_date_set()){
+
+            $this->redirect("patients", );
+        }
+    //delete si boutton appuyé
+    if ( isset($_POST["delete"]) ){
+           $prescription->delete();
+        $this->redirect("stay", "index", (string) $stay->get_id());
+    }
 
     (new View("delete_prescription")) -> show ([
         "user" => $employe,
@@ -51,7 +63,7 @@ public function confirm_delete(): void
             || $stay->actual_discharge_date_set()
           || $stay->it_is_in_the_past())
         {
-            $this->redirect("patients", "index"); 
+            $this->redirect("patients", "index");
          }
 
           //info patient pou entete
