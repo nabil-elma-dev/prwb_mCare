@@ -75,7 +75,49 @@ class Patient extends Model {
             (bool) $row["is_allergic"],
             $row["picture_path"] ?? null
         );
-    }  
+    }
+
+    private static function niss_exists(string $niss): bool
+    {
+
+       $query =self::execute(
+           "SELECT 1 FROM patients
+             WHERE national_registry_number = :niss", ["niss" => $niss]);
+
+       return $query->rowCount() > 1 ;
+
+    }
+    private function validate(): array
+    {
+        $errors = [];
+        $niss_lengh = (int) Configuration::get("niss_length");
+        $niss_pattern = "/" .Configuration::get("niss_digits_pattern") ."/";
+        $max_length_varchar = Configuration::get("varchar_max_length");
+
+
+        //niss
+        // longuuer, format, unicité
+        if(strlen($this->national_registry_number) !== $niss_lengh) {
+            $errors["niss"] = "niss must contain 11 digits long";
+        }elseif(!preg_match($niss_pattern, $this-> national_registry_number)){
+
+            $errors["niss"] = "niss format is incorect";
+        }elseif (self::niss_exists($this-> national_registry_number)) {
+            $errors["niss"] = "this niss already exists";
+        }
+
+
+
+        return $errors;
+
+    }
+    public  function persist(): array {
+        $errors = $this->validate();
+        if (!empty($errors)) {
+            return $errors;
+        }
+        return $errors;
+    }
 }
 
 ?>
