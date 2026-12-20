@@ -14,6 +14,26 @@ class ControllerPatients extends Controller {
     public function index(): void {
         $this->redirect("main", "index");
     }
+    public function create(): void{
+        $app_now = AppTime::get_current_datetime();
+        $user = $this->get_user_id();
+        $employe = Employee::get_by_id($user);
+        $is_nurse = $employe->is_nurse();
+
+
+        //Acces -> nurse slmt
+        if (!$is_nurse) {
+            $this->redirect("patients", "index");
+        }
+
+
+        (new View("add_patient")) -> show ([
+            "user" => $employe,
+            "app_now" =>$app_now
+
+        ]);
+
+    }
 
     public function photo(): void {
         $employee_in_session_id = $this->get_user_id_or_redirect();
