@@ -35,7 +35,16 @@
         </div>
         <div>
             <label>First name </label>
-            <input type = "text" name="first_name" id="first_name">
+            <input type= "text" name="first_name" id="first_name">
+        </div>
+        <div>
+            <label>Bith date</label>
+            <input type="date" name="birth_date" id="birth_date">
+        </div>
+
+        <div>
+            <label> Patient is allergic</label>
+            <input type= "checkbox" name="allergic" id="allergic">
         </div>
         <div>
             <label>Head photo (optionnal) </label>
@@ -46,6 +55,9 @@
             <label>Schedule hospitalization next</label>
             <input type="checkbox" name="schedule_stay" id="schedule_stay">
         </div>
+
+        <button type="submit" name="create" class="btn btn-primary"> Save patient</button>
+        <a href="patient/index/" class="btn btn-outline-secondary">Cancel</a>
 
     </form>
 

@@ -26,10 +26,31 @@ class ControllerPatients extends Controller {
             $this->redirect("patients", "index");
         }
 
+        $formulaire_submit = isset($_POST["create"]);
+        $errors = [];
+
+        if($formulaire_submit){
+
+            //recup tout les donnés recu
+            $niss = $_POST["niss"];
+            $last_name = $_POST["last_name"];
+            $first_name = $_POST["first_name"];
+            $birth_date = $_POST["birth_date"];
+            $is_allergic = $_POST["is_allergic"];
+
+            $patient = new Patient( null, $niss, $last_name, $first_name, $birth_date, null, $is_allergic );
+
+            $errors = $patient->validate();
+            if (empty($errors)){
+                $this->redirect("patients", "index");
+            }
+        }
+
 
         (new View("add_patient")) -> show ([
             "user" => $employe,
-            "app_now" =>$app_now
+            "app_now" =>$app_now,
+            "errors" => $errors
 
         ]);
 
