@@ -78,11 +78,17 @@
 
                                    value="<?= $drug->get_id() ?>"
                                     <?= in_array($drug->get_id(), $selected_drugs_ids, true) ? "checked" : "" ?>>
-                            <label>
+
+                            <label class="form-check-label">
                                 <?= e($drug->get_active_ingredient()) ?>
+                                (<?= $drug->get_dose_per_administration() ?> / <?= $drug->get_dose_per_day() ?> per day)
                                 <span class="badge text-bg-secondary">
                                     <?= $drug->get_times_per_day() ?>x/day</span>
+                                <?php if($drug->is_allergenic()) : ?>
+                                    <span class="badge text-bg-warning">Allergenic</span>
+                                <?php endif; ?>
                             </label>
+
                         </div>
                     <?php endforeach; ?>
 
