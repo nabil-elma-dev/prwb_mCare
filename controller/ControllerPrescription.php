@@ -113,7 +113,6 @@ public function confirm_delete(): void
             $prescription ->set_drugs($selected_drugs);
             $prescription ->set_drug_ids($selected_drugs_ids);
             $errors  = $prescription ->validate();
-            var_dump($errors);
 
 
             //ok ->persist
