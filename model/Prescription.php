@@ -174,10 +174,10 @@ class Prescription extends Model {
         foreach ($this->drugs as $drug) {
 
             if ($drug->is_allergenic() && $patient->is_allergic()){
-                $errors["drugs"][] = $drug->get_active_ingredient() . "Cannot prescribe allergic drug to allergic patient";
+                $errors["drug_" .$drug->get_id()][] = $drug->get_active_ingredient() . "Cannot prescribe allergic drug to allergic patient";
 
             }elseif ($date_ok && self:: drug_overlap($stay->get_id(), $drug->get_id(), $this->start_date, $this->end_date)) {
-                $errors["drugs"][] = $drug->get_active_ingredient(). "This drug is already prescribed for time period ";
+                $errors["drug_" . $drug->get_id()][] = $drug->get_active_ingredient(). "This drug is already prescribed for time period ";
             }
         }
 
