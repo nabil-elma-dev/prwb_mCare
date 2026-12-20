@@ -129,38 +129,35 @@ class Prescription extends Model {
         $errors = [];
         $stay = $this->get_stay();
 
-        // verif format et si vide
+        // verif format
+        $start_format_ok = self::is_valide_date_format($this->start_date);
+        $end_format_ok = self::is_valide_date_format($this->end_date);
+
         if($this->start_date === "") {
             $errors["start_date"][] = "Start date is required";
-
-        }elseif (!self::is_valide_date_format($this->start_date)) {
+        }elseif (!$start_format_ok) {
             $errors["start_date"][] = "start date is not valid";
+        }elseif ($this->start_date < $stay->get_admission_date()) {
+            $errors["start_date"][] = "start date luyst be on or after the admission date.";
         }
+
+
+
 
         if( $this->end_date === ""){
             $errors["end_date"][] = "End date is required";
-
-
-        }elseif (!self::is_valide_date_format($this->end_date)) {
+        }elseif (!$end_format_ok) {
            $errors["end_date"][] = "End date is not valid";
+        }elseif ($this->end_date > $stay->get_planned_discharge_date()){
+            $errors["end_date"][] ="End date luyst be on or after the planned discharge date.";
+        }elseif (($start_format_ok && $this->end_date) < $this->start_date) {
+            $errors["end_date"][] = "End date must be on or after start date.";
         }
 
-        //compare les dates
-        if (empty($errors)) {
 
-            // posibilité de add prescription qui comment avant
-            //la date d'ajd
-            if ($this->start_date < $stay->get_admission_date()) {
-                $errors["start_date"][] = "start date is not valid";
-            }
-            if ($this->end_date > $stay->get_planned_discharge_date()
-                || $this->end_date < $this->start_date) {
 
-                $errors["end_date"][] =  "end date is not valid";
-            }
 
-        }
-        $date_ok = empty($errors);
+        $date_ok = $start_format_ok && $end_format_ok;
 
         // validation drugs
         if(count($this->drug_ids )==0) {
@@ -174,10 +171,10 @@ class Prescription extends Model {
         foreach ($this->drugs as $drug) {
 
             if ($drug->is_allergenic() && $patient->is_allergic()){
-                $errors["drug_" .$drug->get_id()][] = $drug->get_active_ingredient() . "Cannot prescribe allergic drug to allergic patient";
+                $errors["drug_" .$drug->get_id()][] = $drug->get_active_ingredient() . ": Cannot prescribe allergic drug to allergic patient";
 
             }elseif ($date_ok && self:: drug_overlap($stay->get_id(), $drug->get_id(), $this->start_date, $this->end_date)) {
-                $errors["drug_" . $drug->get_id()][] = $drug->get_active_ingredient(). "This drug is already prescribed for time period ";
+                $errors["drug_" . $drug->get_id()][] = $drug->get_active_ingredient() . ": This drug is already prescribed for time period ";
             }
         }
 
