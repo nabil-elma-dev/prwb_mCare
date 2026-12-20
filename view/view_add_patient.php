@@ -28,18 +28,34 @@
         <div>
                 <label> NISS </label>
                 <input type="text" name="niss" id="niss">
+
+                <?php foreach($errors["niss"] ?? [] as $error) : ?>
+                <div class="error"><?=e($error)?></div>
+                <?php endforeach ?>
         </div>
         <div>
                 <label>Last name </label>
                 <input type="text" name="last_name" id="last_name">
+            <?php foreach($errors["last_name"] ?? [] as $error) : ?>
+                <div class="error"><?=e($error)?></div>
+            <?php endforeach ?>
+
         </div>
         <div>
             <label>First name </label>
             <input type= "text" name="first_name" id="first_name">
+
+            <?php foreach($errors["first_name"] ?? [] as $error) : ?>
+                <div class="error"><?=e($error)?></div>
+            <?php endforeach ?>
         </div>
         <div>
             <label>Bith date</label>
             <input type="date" name="birth_date" id="birth_date">
+
+            <?php foreach($errors["birth_date"] ?? [] as $error) : ?>
+                <div class="error"><?=e($error)?></div>
+            <?php endforeach ?>
         </div>
 
         <div>

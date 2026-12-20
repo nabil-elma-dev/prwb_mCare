@@ -32,10 +32,10 @@ class ControllerPatients extends Controller {
         if($formulaire_submit){
 
             //recup tout les donnés recu
-            $niss = $_POST["niss"];
-            $last_name = $_POST["last_name"];
-            $first_name = $_POST["first_name"];
-            $birth_date = $_POST["birth_date"];
+            $niss = $_POST["niss"] ?? "";
+            $last_name = $_POST["last_name"] ?? "";
+            $first_name = $_POST["first_name"] ?? "";
+            $birth_date = $_POST["birth_date"] ?? "";
             $is_allergic = isset($_POST["is_allergic"]);
 
             $patient = new Patient( null, $niss, $last_name, $first_name, $birth_date, null, $is_allergic );

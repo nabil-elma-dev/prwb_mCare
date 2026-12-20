@@ -10,3 +10,6 @@
 .patient_creat_form div {
     margin-bottom: 1rem;
 }
+.error{
+    color: red;
+}

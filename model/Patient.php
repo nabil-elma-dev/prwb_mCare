@@ -87,24 +87,69 @@ class Patient extends Model {
        return $query->rowCount() > 1 ;
 
     }
+    private static function is_valide_date_format(string $date): bool {
+        $formt_de_date_attendu = DateTime::createFromFormat("Y-m-d", $date);
+        return $formt_de_date_attendu !== false && $formt_de_date_attendu->format("Y-m-d") === $date;
+    }
     private function validate(): array
     {
         $errors = [];
         $niss_lengh = (int) Configuration::get("niss_length");
         $niss_pattern = "/" .Configuration::get("niss_digits_pattern") ."/";
         $max_length_varchar = Configuration::get("varchar_max_length");
+        $date_format_ok = self::is_valide_date_format($this->birth_date);
 
 
         //niss
         // longuuer, format, unicité
         if(strlen($this->national_registry_number) !== $niss_lengh) {
-            $errors["niss"] = "niss must contain 11 digits long";
+            $errors["niss"][]= "niss must contain 11 digits long";
         }elseif(!preg_match($niss_pattern, $this-> national_registry_number)){
 
-            $errors["niss"] = "niss format is incorect";
+            $errors["niss"][] = "niss format is incorect";
         }elseif (self::niss_exists($this-> national_registry_number)) {
-            $errors["niss"] = "this niss already exists";
+            $errors["niss"][] = "this niss already exists";
         }
+
+        //name and last name
+        //pas contrainte longuer min dans metier?
+        //verif vide seulment
+
+        if($this->first_name === "" ) {
+            $errors["first_name"][] = "First name is  required";
+        }
+        if ($this->last_name === "" ) {
+            $errors["last_name"][]= "Last name is  required";
+        }
+        //birhdat
+        //vide, fomart
+        if (  $this->birth_date === "" ){
+            $errors["birth_date"][]= "Birth date is  required";
+
+            }elseif (!$date_format_ok){
+                    $errors["birth_date"][]= "date format is incorect";
+
+            }
+
+       // birth date match niss
+        //match et comparer chaque element de dtae
+        //day et month facile
+        //year difficle car regex isoler "98 -1998"
+        //rajouter manuelmeent 19 ou 20 ?
+
+        $date_niss_no_error= !isset($errors["birth_date"]) && !isset($errors["birth_date"]);
+        $birt_to_time_format = strtotime($this->birth_date);
+
+        if($date_niss_no_error){
+            if (substr($this->national_registry_number, 0, 6)
+                !== date("ymd", $birt_to_time_format)) {
+                $errors["niss"][]= "niss must match birth date ";
+            }
+        }
+
+
+
+       //verif format photo
 
 
 
