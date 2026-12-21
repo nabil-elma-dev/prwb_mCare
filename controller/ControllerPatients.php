@@ -36,13 +36,18 @@ class ControllerPatients extends Controller {
             $last_name = $_POST["last_name"] ?? "";
             $first_name = $_POST["first_name"] ?? "";
             $birth_date = $_POST["birth_date"] ?? "";
+            //je veux bool
             $is_allergic = isset($_POST["is_allergic"]);
+            $schedule_stay =isset( $_POST["schedule_stay"]);
+            //comment stocker l'image en attente?
 
+            //creation obect + persist (eror check)
             $patient = new Patient( null, $niss, $last_name, $first_name, $birth_date, null, $is_allergic );
-
             $errors = $patient->persist();
+
             var_dump($errors);
             if (empty($errors)){
+                var_dump("submit Reussit ");
              //   $this->redirect("patients", "index");
             }
         }
@@ -51,7 +56,15 @@ class ControllerPatients extends Controller {
         (new View("add_patient")) -> show ([
             "user" => $employe,
             "app_now" =>$app_now,
-            "errors" => $errors
+            "errors" => $errors,
+            "niss" => $niss,
+            "last_name" => $last_name,
+            "first_name" => $first_name,
+            "birth_date" => $birth_date,
+            "is_allergic" => $is_allergic,
+            "schedule_stay" => $schedule_stay
+
+
 
         ]);
 

@@ -27,40 +27,49 @@
           action="patients/create">
         <div>
                 <label> NISS </label>
-                <input type="text" name="niss" id="niss">
+                <input type="text" name="niss" id="niss"
+                        class="form-control <?=isset($errors["niss"]) ? "is-invalid": "" ?>"
+                        value="<?= e($niss) ?>">
 
                 <?php foreach($errors["niss"] ?? [] as $error) : ?>
-                <div class="error"><?=e($error)?></div>
+                <div class="invalid-feedback"><?=e($error)?></div>
                 <?php endforeach ?>
         </div>
         <div>
                 <label>Last name </label>
-                <input type="text" name="last_name" id="last_name">
+                <input type="text" name="last_name" id="last_name"
+                       class="form-control <?=isset($errors["last_name"]) ? "is-invalid": "" ?>"
+                       value="<?= e($last_name) ?>">
             <?php foreach($errors["last_name"] ?? [] as $error) : ?>
-                <div class="error"><?=e($error)?></div>
+                <div class="invalid-feedback"><?=e($error)?></div>
             <?php endforeach ?>
 
         </div>
         <div>
             <label>First name </label>
-            <input type= "text" name="first_name" id="first_name">
+            <input type= "text" name="first_name" id="first_name"
+                   class="form-control <?=isset($errors["first_name"]) ? "is-invalid": "" ?>"
+                   value="<?= e($first_name) ?>">
 
             <?php foreach($errors["first_name"] ?? [] as $error) : ?>
-                <div class="error"><?=e($error)?></div>
+                <div class="invalid-feedback"><?=e($error)?></div>
             <?php endforeach ?>
         </div>
         <div>
             <label>Bith date</label>
-            <input type="date" name="birth_date" id="birth_date">
+            <input type="date" name="birth_date" id="birth_date"
+                   class="form-control <?=isset($errors["birth_date"]) ? "is-invalid": "" ?>"
+                   value="<?= e($birth_date) ?>">
 
             <?php foreach($errors["birth_date"] ?? [] as $error) : ?>
-                <div class="error"><?=e($error)?></div>
+                <div class="invalid-feedback"><?=e($error)?></div>
             <?php endforeach ?>
         </div>
 
         <div>
             <label> Patient is allergic</label>
-            <input type= "checkbox" name="allergic" id="allergic">
+            <input type= "checkbox" name="is_allergic" id="is_allergic"
+            <?= $is_allergic ? "checked" : "" ?>>
         </div>
         <div>
             <label>Head photo (optionnal) </label>
@@ -69,11 +78,12 @@
 
         <div>
             <label>Schedule hospitalization next</label>
-            <input type="checkbox" name="schedule_stay" id="schedule_stay">
+            <input type="checkbox" name="schedule_stay" id="schedule_stay"
+            <?= $schedule_stay ? "checked" : "" ?>>
         </div>
 
         <button type="submit" name="create" class="btn btn-primary"> Save patient</button>
-        <a href="patient/index/" class="btn btn-outline-secondary">Cancel</a>
+        <a href="patients/index/" class="btn btn-outline-secondary">Cancel</a>
 
     </form>
 

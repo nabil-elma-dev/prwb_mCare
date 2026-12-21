@@ -137,7 +137,7 @@ class Patient extends Model {
         //year difficle car regex isoler "98 -1998"
         //rajouter manuelmeent 19 ou 20 ?
 
-        $date_niss_no_error= !isset($errors["birth_date"]) && !isset($errors["birth_date"]);
+        $date_niss_no_error= !isset($errors["niss"]) && !isset($errors["birth_date"]);
         $birt_to_time_format = strtotime($this->birth_date);
 
         if($date_niss_no_error){
