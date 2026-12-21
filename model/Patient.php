@@ -84,11 +84,11 @@ class Patient extends Model {
            "SELECT 1 FROM patients
              WHERE national_registry_number = :niss", ["niss" => $niss]);
 
-       return $query->rowCount() > 1 ;
+       return $query->rowCount() === 1 ;
 
     }
     private static function is_valide_date_format(string $date): bool {
-        $formt_de_date_attendu = DateTime::createFromFormat("Y-m-d", $date);
+        $formt_de_date_attendu = DateTime::createFromFormat("d-m-Y", $date);
         return $formt_de_date_attendu !== false && $formt_de_date_attendu->format("Y-m-d") === $date;
     }
     private function validate(): array
@@ -126,7 +126,7 @@ class Patient extends Model {
         if (  $this->birth_date === "" ){
             $errors["birth_date"][]= "Birth date is  required";
 
-            }elseif (!$date_format_ok){
+            }elseif ($date_format_ok){
                     $errors["birth_date"][]= "date format is incorect";
 
             }
@@ -161,6 +161,18 @@ class Patient extends Model {
         if (!empty($errors)) {
             return $errors;
         }
+
+
+        //Insert into patients
+        //values -> niss, lastname, fistnam, birthdate, death =null, is_allergic, picturepath
+        //
+        self:: execute(
+            "INSERT INTO patients ( national_registry_number, last_name, first_name, birth_date, death_date, is_allergic, picture_path) 
+                values(:national_registry_number,:last_name, :first_name, :birth_date, :death_date, :is_allergic, :picture_path)",
+                      ["national_registry_number" => $this->national_registry_number, "last_name" => $this->last_name,
+                          "first_name"=>$this->first_name, "birth_date"=>$this->birth_date, "death_date"=>$this->death_date,
+                      "is_allergic"=>$this->is_allergic, "picture_path"=>$this->picture_path] );
+
         return $errors;
     }
 }

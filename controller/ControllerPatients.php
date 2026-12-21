@@ -29,7 +29,7 @@ class ControllerPatients extends Controller {
         $formulaire_submit = isset($_POST["create"]);
         $errors = [];
 
-        if($formulaire_submit){
+
 
             //recup tout les donnés recu
             $niss = $_POST["niss"] ?? "";
@@ -41,14 +41,15 @@ class ControllerPatients extends Controller {
             $schedule_stay =isset( $_POST["schedule_stay"]);
             //comment stocker l'image en attente?
 
+            if($formulaire_submit){
             //creation obect + persist (eror check)
             $patient = new Patient( null, $niss, $last_name, $first_name, $birth_date, null, $is_allergic );
             $errors = $patient->persist();
 
-            var_dump($errors);
+
             if (empty($errors)){
-                var_dump("submit Reussit ");
-             //   $this->redirect("patients", "index");
+
+            $this->redirect("patients", "index");
             }
         }
 
