@@ -108,7 +108,7 @@ public function confirm_delete(): void
             }
 
 
-            $prescription =new Prescription(null, $stay->get_id(), $employe->get_id(), $start_date);
+            $prescription =new Prescription(null, $stay, $employe, $start_date);
             $prescription ->set_end_date($end_date);
             $prescription ->set_drugs($selected_drugs);
             $prescription ->set_drug_ids($selected_drugs_ids);

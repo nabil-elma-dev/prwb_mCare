@@ -166,7 +166,6 @@ class Stay extends Model {
     }
 
     
-
     // made static because this operation does not involve a specific "stay" object
     public static function patient_and_employee_share_a_service(int $patient_id, int $service_id) : bool {
         $stmt = self::execute("SELECT 1 FROM stays WHERE patient_id = :patient_id AND service_id = :service_id", 
