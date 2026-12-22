@@ -1,0 +1,30 @@
+Author: Nabil
+
+Test execution date: 18-12-2026 
+
+Tested on local branch: feat_add_prescription
+
+Tested on commit: 4d5e917
+
+
+ISSUE TO FIX
+a) Deleting a prescription with administered doses OR Accessing a non-existent prescription
+        
+        By manually entering the URL prescription/confirm_delete/{id} for an active prescription, 
+        the physician can access the confirmation page and delete a prescription even if count(administered) > 0.
+        
+        Furthermore, if a non-existent prescription ID is manually entered in the URL (e.g. prescription/confirm_delete/donut), 
+        a system error page is displayed.
+
+        This must be fixed ASAP!
+
+    Hint: Use Tools::abort to verify whether the put id is an int and whether the id exists in Prescription table before calling delete()
+    follow the same pattern as: TP MVC -> ControllerMessage.php -> delete function
+
+POSSIBLE REFACTORING
+
+a) (already done in this commit) 
+   Coloring informations on prescription about to be deleted as it is shown on moodle's documentation 
+   hint: bootstrap tool to color background by using warning-subtle: https://getbootstrap.com/docs/5.3/utilities/background/
+   |
+    -> syntax: class = "bg-warning-subtle"

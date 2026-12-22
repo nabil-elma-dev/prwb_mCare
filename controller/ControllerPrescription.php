@@ -33,8 +33,8 @@ public function confirm_delete(): void
             $this->redirect("patients", );
         }
     //delete si boutton appuyé
-    if ( isset($_POST["delete"]) ){
-           $prescription->delete();
+    if (isset($_POST["delete"])){
+        $prescription->delete();
         $this->redirect("stay", "index", (string) $stay->get_id());
     }
 

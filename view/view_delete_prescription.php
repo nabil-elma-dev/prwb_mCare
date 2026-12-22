@@ -25,7 +25,7 @@
             <span  class="badge <?= $status ==="Current" ? "text-bg-success" : "text-bg-info"?>"><?= $status ?></span>
         </h4>
 
-        <div class="delete_box">
+        <div class="delete_box p-3 mb-3 bg-warning-subtle">
             <p>  <strong>Are you sure ?</strong> </p>
             <br>
             <p> Started <?= $prescription->get_start_date() ?></p>
@@ -33,7 +33,6 @@
                 <?php  foreach ($prescription->get_drug_prescriptions() as $drug): ?>
                     <li>
                         <?= e($drug->get_drug()->get_active_ingredient())?>
-                        -->
                         <?= e($drug->get_end_date())?>
 
                     </li>

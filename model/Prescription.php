@@ -233,7 +233,7 @@ class Prescription extends Model {
         //Delete from drug admin, drug presc, presciption
         self::execute("DELETE FROM drug_administrations  WHERE prescription_id = :id",["id"=>$this->id]);
         self::execute("DELETE FROM drug_prescriptions WHERE prescription_id = :id",["id"=>$this->id]);
-       self::execute("DELETE FROM prescriptions WHERE id = :id",["id"=>$this->id]);
+        self::execute("DELETE FROM prescriptions WHERE id = :id",["id"=>$this->id]);
     }
 
 }
