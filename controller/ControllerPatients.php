@@ -70,10 +70,10 @@ class ControllerPatients extends Controller
             Tools::abort("Not found", 404);
         }
 
-        if (Stay::patient_has_stay($patient_id)){
+        if ($patient->has_stay()){
             if (!$employee->has_service()){
                 $this->redirect("main", "index");
-            }elseif (!Stay::patient_has_stay_in_service($patient_id, $employee->get_service_id())) {
+            }elseif (!$patient->has_stay_in_service($employee->get_service_id())) {
                 $this->redirect("patients", "index");
             }
         }

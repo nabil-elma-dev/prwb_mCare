@@ -76,6 +76,20 @@ class Patient extends Model{
         );
     }
 
+    public function has_stay(): bool {
+        $stmt = self::execute("SELECT * FROM stays WHERE patient_id = :patient_id", ["patient_id" => $this->get_id()]);
+        $row = $stmt->fetch();
+        return $row !== false;
+    }
+
+    public function has_stay_in_service(int $service_id): bool {
+            $stmt = self::execute("SELECT * FROM stays WHERE patient_id = :patient_id AND service_id = :service_id"
+            ,["patient_id" => $this->get_id(), "service_id" => $service_id]);
+            $row = $stmt->fetch();
+
+        return $row !== false;
+    }
+
 }
 
 ?>
