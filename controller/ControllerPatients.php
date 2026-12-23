@@ -50,6 +50,8 @@ class ControllerPatients extends Controller
             }
 
             $stays = array_merge($late, $due, $nothing);
+        }else{
+            $this->redirect("main","index");
         }
 
         (new View("patients"))->show(["user" => $employee, "stays" => $stays]);
