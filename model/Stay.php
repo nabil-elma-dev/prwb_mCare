@@ -110,32 +110,28 @@ class Stay extends Model{
         return $stmt->fetchColumn();
     }
 
-    // Adapted from Drug_administrations::beyond_late_grace_hours() (EL MAHFOUDI Nabil)
-    public function has_late_medication(): bool {
+    public function get_gap(): ?float {
         $time = $this->get_first_pending_time();
 
-        if ($time !== null){
-            $gap = (strtotime(AppTime::get_current_datetime()) - strtotime($time)) / Configuration::get("seconds_in_an_hour");
-            $result = $gap > Configuration::get("late_grace_hours");
+        if ($time === null){
+            $gap = null;
         }else{
-            $result = false;
+            $gap = (strtotime(AppTime::get_current_datetime()) - strtotime($time)) / Configuration::get("seconds_in_an_hour");
         }
 
-        return $result;
+        return $gap;
+    }
+
+    // Adapted from Drug_administrations::beyond_late_grace_hours() (EL MAHFOUDI Nabil)
+    public function has_late_medication(): bool {
+        $gap = $this->get_gap();
+        return $gap !== null && $gap > Configuration::get("late_grace_hours");
     }
 
     // Adapted from Drug_administrations::in_late_grace_hours() (EL MAHFOUDI Nabil)
     public function has_due_medication(): bool {
-        $time = $this->get_first_pending_time();
-
-        if ($time !== null){
-            $gap = (strtotime(AppTime::get_current_datetime()) - strtotime($time)) / Configuration::get("seconds_in_an_hour");
-            $result = $gap <= Configuration::get("late_grace_hours") && $gap >= 0;
-        }else{
-            $result = false;
-        }
-
-        return $result;
+        $gap = $this->get_gap();
+        return $gap !== null && $gap >= 0 && $gap <= Configuration::get("late_grace_hours");
     }
 
 
