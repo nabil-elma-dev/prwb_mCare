@@ -76,7 +76,7 @@ $app_now = AppTime::get_current_datetime();
                         <td>
                             <?php $patient = $stay->get_patient(); ?>
                             <?php if ($patient->has_picture()): ?>
-                                <img src="patients/photo/<?= e((string) $stay->get_patient_id()) ?>"
+                                <img src="patients/photo/<?= e($stay->get_patient_id()) ?>"
                                     alt="photo"
                                     class="img-fluid img-thumbnail"
                                     width = <?=  Configuration::get("picture_width") ?>
@@ -107,16 +107,16 @@ $app_now = AppTime::get_current_datetime();
                         <td>
                             <?php $bed = $stay->get_bed();
                                 if($bed !== false){
-                                    echo e((string) $bed->get_room()->get_number()) ;
+                                    echo e($bed->get_room()->get_number()) ;
                                     echo ' / '; 
-                                    echo e((string) $bed->get_position());
+                                    echo e($bed->get_position());
                                 }else{
                                     echo '-';
                                 }
                             ?>
                         </td>
                         <td>
-                            <?php $status = e((string)$stay->get_status()); ?>
+                            <?php $status = e($stay->get_status()); ?>
                             <?php if ($status === "Upcoming"): ?>
                                 <span class="badge rounded-pill text-bg-info"> <?= $status ?> </span>
                             <?php elseif($status === "Current"): ?>
@@ -124,7 +124,7 @@ $app_now = AppTime::get_current_datetime();
                             <?php endif; ?>
                         </td>
                         <td>
-                            <a href = "stay/index/ <?= e((string) $stay->get_id()) ?>" class="<?= $btn_color ?>">Open</a>
+                            <a href = "stay/index/ <?= e($stay->get_id()) ?>" class="<?= $btn_color ?>">Open</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
