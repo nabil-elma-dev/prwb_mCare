@@ -60,11 +60,12 @@ $app_now = AppTime::get_current_datetime();
             </thead>
             <tbody>
                 <?php foreach ($stays as $stay): ?>
+                <?php $urgency = $stay->get_priority(); ?>
                 <?php
-                     if ($stay->has_late_medication()){
+                     if ($urgency === 1){
                         $td_color = "table-danger";
                         $btn_color = "btn btn-danger";
-                     }elseif($stay->has_due_medication()){
+                     }elseif($urgency === 2){
                         $td_color = "table-warning";
                         $btn_color = "btn btn-warning";
                      }else{
@@ -89,9 +90,9 @@ $app_now = AppTime::get_current_datetime();
                             <?php if ($patient->is_allergic()): ?>
                                 <span class="badge rounded-pill text-bg-warning">Allergic</span>
                             <?php endif; ?>
-                            <?php if ($stay->has_late_medication()): ?>
+                            <?php if ($urgency === 1): ?>
                                 <span class="badge rounded-pill text-bg-danger">Medication late</span>
-                            <?php elseif ($stay->has_due_medication()): ?>
+                            <?php elseif ($urgency === 2): ?>
                                 <span class="badge rounded-pill text-bg-warning">Medication due</span>
                             <?php endif; ?>
                         </td>
@@ -124,7 +125,7 @@ $app_now = AppTime::get_current_datetime();
                             <?php endif; ?>
                         </td>
                         <td>
-                            <a href = "stay/index/ <?= e($stay->get_id()) ?>" class="<?= $btn_color ?>">Open</a>
+                            <a href = "stay/index/<?= e($stay->get_id()) ?>" class="<?= $btn_color ?>">Open</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
