@@ -29,8 +29,16 @@ class ControllerAdministration extends Controller {
         $drug_administration = Drug_administration::get_by_id($administration_id);
 
         // retrieving post params
-        $quantity = $_POST["quantity"] ?? 0;
+        $quantity = filter_var($_POST["quantity"] ?? 0, FILTER_VALIDATE_INT);
         $memo = $_POST["memo"] ?? null;
+
+        /*  
+            System error message if quantity is not an int.
+            (this case will be handled with javascript in iteration 2)
+        */
+        if ($quantity === false) {
+            Tools::abort("Wrong/missing param or action no permitted");
+        }
         
 
         // redirection towards main if access not granted
@@ -53,7 +61,7 @@ class ControllerAdministration extends Controller {
                                                  $app_now,
                                                  $drug_administration->get_prescription(),
                                                  $memo,
-                                                (int) $quantity
+                                                 $quantity
         );
 
         // scan object
