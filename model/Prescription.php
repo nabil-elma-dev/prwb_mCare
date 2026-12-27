@@ -11,10 +11,10 @@ require_once "model/Drug.php";
 class Prescription extends Model {
     public function __construct(
         private ?int $id,
-        private int $stay_id,
-        private int $physician_id,
+        private Stay $stay,
+        private Employee $physician,
         private string $start_date,
-        private ?int $nurse_id = null,
+        private ?Employee $nurse = null,
         private ?bool $is_validated = null,
         private array $drug_ids =[],
         private array $drugs = [],
@@ -27,20 +27,20 @@ class Prescription extends Model {
     }
 
     public function get_stay(): Stay {
-        return Stay::get_by_id($this->stay_id);
+        return $this->stay;
     }
 
     public function get_nurse(): ?Employee {
-        return $this->nurse_id!== null ? Employee::get_by_id($this->nurse_id) : null;
+        return $this->nurse;
     }
 
 
     public function nurse_exists(): bool {
-        return $this->nurse_id !== null;
+        return $this->nurse !== null;
     }
 
     public function get_physician(): Employee {
-        return Employee::get_by_id($this->physician_id);
+        return $this->physician;
     }
 
     public function get_start_date(): string {
@@ -58,6 +58,8 @@ class Prescription extends Model {
     public function get_drug_prescriptions(): array {
         return Drug_prescription::get_drug_prescriptions($this->id);
     }
+
+    
     
     public static function get_prescriptions_by_stay_id(int $stay_id): array {
         $stmt = self::execute(" SELECT DISTINCT p.* 
@@ -102,10 +104,10 @@ class Prescription extends Model {
     private static function object_builder_from_row(array $row) : Prescription {
         return new Prescription(
             (int) $row["id"],
-            (int) $row["stay_id"],
-            (int) $row["physician_id"],
+            Stay::get_by_id($row["stay_id"]),
+            Employee::get_by_id($row["physician_id"]),
             $row["start_date"],
-            $row["nurse_id"] !== null ? $row["nurse_id"] : null,
+            $row["nurse_id"] !== null ? Employee::get_by_id($row["nurse_id"]) : null,
             $row["is_validated"] ?? null
         );
     }
@@ -127,7 +129,7 @@ class Prescription extends Model {
 
     public function validate(): array {
         $errors = [];
-        $stay = $this->get_stay();
+        $stay = $this->stay;
 
         // verif format
         $start_format_ok = self::is_valide_date_format($this->start_date);
@@ -167,7 +169,7 @@ class Prescription extends Model {
         }
 
         //verif alergie et chevauchement
-         $patient = $stay->get_patient();
+        $patient = $stay->get_patient();
         foreach ($this->drugs as $drug) {
 
             if ($drug->is_allergenic() && $patient->is_allergic()){
@@ -210,7 +212,7 @@ class Prescription extends Model {
 
         self::execute("INSERT INTO prescriptions(stay_id,physician_id,start_date) 
                 VALUES(:stay_id,:physician_id,:start_date)",
-            ["stay_id" => $this->stay_id,"physician_id" => $this->physician_id,"start_date" => $this->start_date]
+            ["stay_id" => $this->stay->get_id(),"physician_id" => $this->physician->get_id(),"start_date" => $this->start_date]
         );
 
 

@@ -6,9 +6,11 @@
  * @var Stay $stay
  * @var Bed $bed
  * @var Room $room
+ * @var Drug_administration $concerned_drug_administration
  * @var array $prescriptions
  * @var array $next_drug_administrations
  * @var array $realized_administrations
+ * @var array $errors
  */
 require_once "framework/Configuration.php";
 require_once "utils/AppTime.php";
@@ -253,9 +255,10 @@ what's left:
                             </td>
                             <td> <?= e($drug_administration->get_drug()->get_active_ingredient())?> </td>
                             <td> <?= e($drug_administration->get_drug()->get_dose_per_administration()) ?> </td>
+
+                            <!-- form for nurse -->
                             <?php if ($user->is_nurse() && !$drug_administration->administration_for_later()): ?>
                                 <td> 
-                                    <!--TODO: implement form's behaviour -->
                                     <form action="administration/encode/<?= e($stay->get_id()); ?>/<?= e($drug_administration->get_id()) ?>" method="post">
                                         <table>
                                             <thead>
@@ -274,6 +277,21 @@ what's left:
                                             </tbody>
                                         </table>
                                     </form> 
+                                    <?php if (isset($errors) && $errors !== []) : ?>
+                                        <p class="text-muted mb-0 bg-red"> 
+                                            <?php if ($drug_administration->get_id() === $concerned_drug_administration->get_id()) : ?>
+                                                <ul class="ps-3">
+                                                    <?php foreach ($errors as $error): ?>
+                                                        <li>
+                                                            <small class="text-danger">
+                                                                <?= $error ?>
+                                                            </small>
+                                                        </li>
+                                                    <?php endforeach; ?>
+                                                </ul>   
+                                            <?php endif; ?>
+                                        </p>
+                                    <?php endif; ?>
                                 </td>
                             <?php elseif ($user->is_nurse()): ?>
                                 <td>Later</td>
