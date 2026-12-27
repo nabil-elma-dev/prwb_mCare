@@ -138,7 +138,7 @@ class Prescription extends Model {
         }elseif (!$start_format_ok) {
             $errors["start_date"][] = "start date is not valid";
         }elseif ($this->start_date < $stay->get_admission_date()) {
-            $errors["start_date"][] = "start date luyst be on or after the admission date.";
+            $errors["start_date"][] = "start date must be on or after the admission date.";
         }
 
 
@@ -149,8 +149,8 @@ class Prescription extends Model {
         }elseif (!$end_format_ok) {
            $errors["end_date"][] = "End date is not valid";
         }elseif ($this->end_date > $stay->get_planned_discharge_date()){
-            $errors["end_date"][] ="End date luyst be on or after the planned discharge date.";
-        }elseif (($start_format_ok && $this->end_date) < $this->start_date) {
+            $errors["end_date"][] ="End date must be on or before the planned discharge date.";
+        }elseif ($start_format_ok && $this->end_date < $this->start_date) {
             $errors["end_date"][] = "End date must be on or after start date.";
         }
 
@@ -161,7 +161,7 @@ class Prescription extends Model {
 
         // validation drugs
         if(count($this->drug_ids )==0) {
-            $errors["drugs"][] = "Select at leat oone drug";
+            $errors["drugs"][] = "Select at least one drug";
         }elseif (count($this->drugs) !== count($this->drug_ids)) {
             $errors["drugs"][] =  "Invalide";
         }
@@ -226,8 +226,42 @@ class Prescription extends Model {
             VALUES(:drug_id,:prescription_id,:end_date)",
                 ["drug_id" => $drug->get_id(), "prescription_id" => $this->id, "end_date" => $this->end_date]
             );
+
+            //creation de drug admnistration pour le drug actuell de la boucle
+                //1er creneau strictment apres apptime now
+            $this->generate_planned_administrations($drug);
         }
 
+    }
+
+    private function generate_planned_administrations(Drug $drug): void {
+        $now = AppTime::get_current_datetime();
+        $nb_times_per_day = $drug->get_times_per_day();
+        $creneaux = Configuration::get("dose_slot_times_" . $nb_times_per_day, [] );
+
+        $jour_actuel = $this->start_date;
+        $fin = $this->end_date;
+
+        while ($jour_actuel <= $fin) {
+            foreach ($creneaux as $creneau) {
+                //creation du format correct de date afin de comprer
+                //ex 2026-11-16 08:00:00
+                $slot = $jour_actuel . " " .$creneau;
+
+                //administration drug peut etre crée slmt apres now
+                if($slot > $now){
+                    //Insert into drug_admin
+                    //values drug id, employe id =null, administrate at , presc id, qty=0, memo =null
+                    self::execute(
+                    "Insert into drug_administrations( drug_id, employee_id, administered_at, prescription_id, quantity, memo)
+                         values(:drug_id, NULL, :administered_at, :prescription_id, 0, NULL)",
+                        ["drug_id" => $drug->get_id(), "administered_at" => $slot, "prescription_id" => $this->id]);
+                }
+            }
+
+            //passer au prochain jour jusqu'a la fin du while
+            $jour_actuel= date("Y-m-d", strtotime($jour_actuel . "+1 day"));
+        }
     }
     public function delete(): void{
         //Delete from drug admin, drug presc, presciption
