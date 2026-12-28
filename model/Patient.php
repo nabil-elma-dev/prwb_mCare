@@ -4,6 +4,7 @@ require_once "framework/Model.php";
 
 class Patient extends Model {
     public function __construct (
+
         private ?int $id,
         private string $national_registry_number,
         private string $last_name,
@@ -12,6 +13,7 @@ class Patient extends Model {
         private ?string $death_date,
         private bool $is_allergic,
         private ?string $picture_path = null
+
     ) {}
 
     public function get_id(): mixed {
@@ -174,6 +176,20 @@ class Patient extends Model {
                       "is_allergic"=>$this->is_allergic, "picture_path"=>$this->picture_path] );
 
         return $errors;
+    }
+
+    public function has_stay(): bool {
+        $stmt = self::execute("SELECT * FROM stays WHERE patient_id = :patient_id", ["patient_id" => $this->get_id()]);
+        $row = $stmt->fetch();
+        return $row !== false;
+    }
+
+    public function has_stay_in_service(int $service_id): bool {
+            $stmt = self::execute("SELECT * FROM stays WHERE patient_id = :patient_id AND service_id = :service_id"
+            ,["patient_id" => $this->get_id(), "service_id" => $service_id]);
+            $row = $stmt->fetch();
+
+        return $row !== false;
     }
 }
 
