@@ -19,12 +19,7 @@ class ControllerStay extends Controller {
 
         $service = $stay !== false ? $stay->get_service() : false; // mandatory check, otherwise member method on boolean would trigger an error
         
-        // Redirect if the stay does not exist or if the employee does not provide the service associated with it        
-        if ($stay === false 
-            || !$employee->provides_service($service->get_id())) 
-        {
-            $this->redirect("patient", "index"); // n.b.: my_patient view has not been implemented yet  
-        }
+        $this->employee_provides_service_for_existing_stay_or_redirect($stay, $employee, $service);
 
         // updating bed_id at null if hospitalization ended yesterday
         if ($stay->get_bed() !== null && $stay->it_is_in_the_past()) {
@@ -62,9 +57,37 @@ class ControllerStay extends Controller {
     }
     
 
-    public function realized(): void {}
+    public function realized(): void {
+        // get employee object 
+        $user_in_session_id = $this->get_user_id_or_redirect();
+        $employee = Employee::get_by_id($user_in_session_id);
+        // get stay object
+        $stay_id = $_GET["param1"] ?? "";
+        $stay = Stay::get_by_id($stay_id);
+
+        $service = $stay !== false ? $stay->get_service() : false; // mandatory check, otherwise member method on boolean would trigger an error
+
+        $this->employee_provides_service_for_existing_stay_or_redirect($stay, $employee, $service);        
+
+        (new View("show_realized"))->show(["user" => $employee]);
+
+    }
+
     public function edit_planned_discharge(): void {}
     public function edit_bed(): void {}
     public function confirm_discharge(): void {}
+
+    private function employee_provides_service_for_existing_stay_or_redirect(   Stay | bool $stay, 
+                                                                                Employee | bool $employee, 
+                                                                                Service | bool $service
+                                                                            ) : void 
+    {
+        // Redirect if the stay does not exist or if the employee does not provide the service associated with it        
+        if ($stay === false 
+            || !$employee->provides_service($service->get_id())) 
+        {
+            $this->redirect("patient", "index"); // n.b.: my_patient view has not been implemented yet  
+        }      
+    }
 }
 ?>

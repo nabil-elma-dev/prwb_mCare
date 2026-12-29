@@ -31,11 +31,6 @@ $app_now_hour = explode(" ",$app_now)[1];
     <link rel="stylesheet" href="css/stay.css">
 </head>
 
-<!--
-what's left:
-    b) persist if form valid (with PRG), else redirection towards administration/encode with error message 
--->
-
 <body>
     <div class="container py-4">
 
@@ -346,7 +341,7 @@ what's left:
                 </table>
 
                 <?php if (count($realized_administrations) > Configuration::get("realized_preview_limit")) : ?>
-                    <a href="" class="btn btn-sm btn-outline-secondary"> Show all </a>  
+                    <a href="stay/realized/<?= $stay->get_id()?>" class="btn btn-sm btn-outline-secondary"> Show all </a>  
                 <?php endif ?>     
             
             <?php else : ?>
