@@ -98,7 +98,7 @@ class ControllerStay extends Controller {
         if ($stay === false 
             || !$employee->provides_service($service->get_id())) 
         {
-            $this->redirect("patient", "index"); // n.b.: my_patient view has not been implemented yet  
+            $this->redirect("patients", "index"); // n.b.: my_patient view has not been implemented yet  
         }      
     }
 }
