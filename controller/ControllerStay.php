@@ -61,6 +61,7 @@ class ControllerStay extends Controller {
         // get employee object 
         $user_in_session_id = $this->get_user_id_or_redirect();
         $employee = Employee::get_by_id($user_in_session_id);
+        
         // get stay object
         $stay_id = $_GET["param1"] ?? "";
         $stay = Stay::get_by_id($stay_id);
@@ -69,7 +70,14 @@ class ControllerStay extends Controller {
 
         $this->employee_provides_service_for_existing_stay_or_redirect($stay, $employee, $service);        
 
-        (new View("show_realized"))->show(["user" => $employee]);
+        // get patient object
+        $patient = $stay->get_patient();
+
+        (new View("show_realized"))->show([ "user" => $employee, 
+                                            "patient" => $patient,
+                                            "stay" => $stay,
+                                            "room" => $stay->get_room(),
+                                            "bed" => $stay->get_bed()]);
 
     }
 
