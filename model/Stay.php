@@ -102,7 +102,7 @@ class Stay extends Model {
                                     JOIN prescriptions p ON d_a.prescription_id = p.id 
                                 WHERE p.stay_id = :stay_id
                                     AND d_a.employee_id IS NOT NULL
-                                ORDER BY d_a.administered_at DESC", ["stay_id" => $this->id,]);
+                                ORDER BY d_a.administered_at DESC", ["stay_id" => $this->id]);
         $records = $stmt->fetchAll();
 
         foreach ($records as $row) {

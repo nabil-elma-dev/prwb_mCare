@@ -73,11 +73,15 @@ class ControllerStay extends Controller {
         // get patient object
         $patient = $stay->get_patient();
 
+        // get realized administrations
+        $realized_administrations = $stay->get_realized_administrations();
+
         (new View("show_realized"))->show([ "user" => $employee, 
                                             "patient" => $patient,
                                             "stay" => $stay,
                                             "room" => $stay->get_room(),
-                                            "bed" => $stay->get_bed()]);
+                                            "bed" => $stay->get_bed(), // bed and room data sent for employee html card
+                                            "realized_administrations" => $realized_administrations]);
 
     }
 

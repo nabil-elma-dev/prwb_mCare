@@ -32,6 +32,7 @@
             include "card_employee.html";
         ?>
 
+        <!-- Section 1: Patient data-->
         <section class = "patient_data">
             <h4>Realized administrations</h4>
             <div>
@@ -49,11 +50,49 @@
                 <?php elseif ($stay->it_is_tomorrow()) : ?>
                     <span class="badge rounded-pill text-bg-info pt-2"> Upcoming </span>
                 <?php endif; ?>
-            </div>
+            </div>    
         </section>
 
-        <section class = "administered_drugs">
-
+        <!-- Section 2: Realized administrations -->
+        <section class="administered mt-3">
+                        
+            <?php if (count($realized_administrations) > 0) : ?>
+                <small> <?= count($realized_administrations) ?> doses. </small>
+                
+                <table class="table table-striped align-top">
+                    <!-- header -->
+                    <thead>
+                        <tr>
+                            <th class="fw-bold"> When </th>
+                            <th class="fw-bold"> Drug </th>
+                            <th class="fw-bold"> Qty </th>
+                            <th class="fw-bold"> By </th>
+                            <th class="fw-bold"> Memo </th>
+                        </tr> 
+                    </thead>
+                    
+                    <!-- data -->
+                    <tbody>
+                            <?php foreach ($realized_administrations as $realized_administration) : ?>
+                            <tr>
+                                <td> <?= e($realized_administration->get_administered_at())?> </td>
+                                <td> <?= e($realized_administration->get_drug()->get_active_ingredient()) ?> </td>
+                                <td> <?= e($realized_administration->get_quantity()) ?> </td>
+                                <td> 
+                                    <?= e($realized_administration->get_employee()->get_id()) ?> 
+                                    <?= e($realized_administration->get_employee()->get_first_name()) ?> 
+                                    <?= e($realized_administration->get_employee()->get_last_name()) ?>
+                                </td>
+                                <td> <?= e($realized_administration->get_memo()) ?> </td>
+                            </tr>
+                            <?php endforeach; ?>
+                    </tbody>
+                </table>   
+            
+            <?php else : ?>
+                <p> None yet. </p>
+            <?php endif ?>
+            
         </section>
     </div>    
 </body>
