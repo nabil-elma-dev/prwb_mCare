@@ -20,6 +20,14 @@ public function confirm_delete(): void
     $user = $this->get_user_id_or_redirect();
     $employe = Employee::get_by_id($user);
     $prescription = Prescription::get_by_id($_GET["param1"] ?? "");
+
+    //verif existance prescittion -> sinon redirect patients
+
+    if($prescription === false){
+        Tools::abort("Prescription does not exist", 404);
+    }
+
+
     $stay = $prescription->get_stay();
     $patient = $stay->get_patient();
     $status = $stay->current_date_in_range() ? "Current" : "upcomming";
@@ -32,6 +40,15 @@ public function confirm_delete(): void
 
             $this->redirect("patients", );
         }
+
+
+
+
+    // verif si deja administré -> pas de delete
+      if ($prescription->any_drug_already_administered_once()){
+          $this->redirect("stay", "index",$stay->get_id());
+      }
+
     //delete si boutton appuyé
     if ( isset($_POST["delete"]) ){
            $prescription->delete();

@@ -6,8 +6,6 @@ require_once "framework/Model.php";
 require_once "framework/Authenticatable.php";
 require_once "Service.php";
 
-
-
 class Employee extends Model implements Authenticatable {
 
     public function __construct(
@@ -63,7 +61,6 @@ class Employee extends Model implements Authenticatable {
     public function is_admin(): bool {
         return $this->role === "ADMIN";
     }
-
 
     public function get_service(): ?Service {
         return $this->service;
