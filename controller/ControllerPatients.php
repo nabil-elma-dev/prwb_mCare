@@ -113,39 +113,17 @@ class ControllerPatients extends Controller {
 
     }
 
-    // public function photo(): void {
-    //     $employee_in_session_id = $this->get_user_id_or_redirect();
-    //     $employee_in_session = Employee::get_by_id($employee_in_session_id);
-
-    //     $patient_id = isset($_GET["param1"]) && $_GET["param1"] !== "" ? (int) $_GET["param1"] : 0;
-    //     $patient = Patient::get_by_id($patient_id);
-    //     if ($patient === false || !$patient->has_picture()) {
-    //         Tools::abort("Not found", 404);
-    //     }
-
-    //     // Verifying whether the patient is in a service provided by employee in session
-    //     // made static because this operation does not involve a specific "stay" object
-    //     if (!Stay::patient_and_employee_share_a_service(
-    //             $patient->get_id(), 
-    //             $employee_in_session->get_service()->get_id()
-    //         )
-    //     ) {
-    //         Tools::abort("Not found", 404);
-    //     }
-
-    //     $main = (string) $patient->get_picture_path();
-    //     $want_thumb = isset($_GET["param2"]) && $_GET["param2"] === "thumb";
-    //     $path = $main;
-    //     if ($want_thumb && str_ends_with($main, ".jpg")) {
-    //         $path = substr($main, 0, -4) . "_thumbnail.jpg";
-    //     }
-    //     if (!is_file($path)) {
-    //         Tools::abort("Not found", 404);
-    //     }
-    //     header("Content-Length: " . (string) filesize($path));
-    //     readfile($path);
-    //     die();
-    // }
+    public function admit(): void {
+        $user_id = $this->get_user_id_or_redirect();
+        $employee = Employee::get_by_id($user_id);
+        /*
+            gameplan:
+                - phase 1: send post data to model
+                - phase 2a: call persist (with PRG)
+                - phase 2b: recall same view by showcasing error messages 
+        */
+        (new View("schedule_stay"))->show(["user" => $employee]);
+    }
 
     public function photo(): void
     {
